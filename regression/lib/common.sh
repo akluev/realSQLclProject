@@ -181,10 +181,16 @@ config_versions() {
   done | sort -V
 }
 
-# require_baseline_tag: stop unless the test project has the configuration's baseline tag
+# require_baseline_tag: stop unless the test project has the configuration's baseline tag, and
+# the baseline's project.config.json names the configuration's branch as git.defaultBranch:
+# project stage compares with that branch, so it must be the one reset puts on the tag
 require_baseline_tag() {
   git -C "$TEST_REPO" rev-parse -q --verify "refs/tags/$BASELINE_TAG" >/dev/null \
     || die "the test project has no tag $BASELINE_TAG for configuration $CONFIG_ID: build its baseline first (reset/baseline.sh, see the sqlcl-regression skill)"
+  local default
+  default=$(git -C "$TEST_REPO" show "$BASELINE_TAG:.dbtools/project.config.json" | jq -r '.git.defaultBranch // ""')
+  [[ $default == "$BASE_BRANCH" ]] \
+    || die "configuration $CONFIG_ID uses branch $BASE_BRANCH, but .dbtools/project.config.json at $BASELINE_TAG has git.defaultBranch \"$default\": set it to $BASE_BRANCH in the baseline"
 }
 
 # require_sqlcl_in_configuration: stop unless SQLCL_VERSION is one the configuration tests
