@@ -1,6 +1,7 @@
 # SQLcl 26.3.1 regression results
 
 - SQLcl: Release 26.3.1.0 Production Build: 26.3.1.301.1413
+- Configuration: `apex26.1` (APEX 26.1, ORDS 26.1-26.3, Oracle AI Database 23.26 Free)
 - Last run: 2026-11-25 19:34, 5:54 (selected tests only); test time of all rows: 46:13
 - Prior version: 26.3.0
 - Baseline: `baseline (3155bcd)`, test branch `regression-26.3.1-20261125-192823*`
@@ -11,7 +12,7 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 17 | 14 | 0 | 0 | 14 | 3 | 0 | 0 | 2 | 2 |
 
-- Prior: result of the same test (and mode) in the prior version; empty when it was not run there
+- Prior: result of the same test (and mode) in the prior SQLcl version of this configuration; empty when it was not run there
 - Outcome: OK (passed), NEW ISSUE (failed, no prior result), REGRESSION (passed in the prior version), STILL FAILING (failed there too), FIXED (failed there, passes now)
 - Mode: APEX export mode the test ran in (`readable`: apex.apexlang not set, `apexlang`: apex.apexlang=true, `–`: does not depend on it)
 - Workaround: result of the workaround check, for tests that make one; it never changes the outcome

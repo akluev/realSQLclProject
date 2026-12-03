@@ -1,6 +1,8 @@
 {
   "sqlcl": "SQLcl: Release 26.3.1.0 Production Build: 26.3.1.301.1413",
   "version": "26.3.1",
+  "configuration": "apex26.1",
+  "configurationLabel": "APEX 26.1, ORDS 26.1-26.3, Oracle AI Database 23.26 Free",
   "date": "2026-11-25 19:34",
   "priorVersion": "26.3.0",
   "runSeconds": 354,

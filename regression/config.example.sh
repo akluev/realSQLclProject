@@ -1,10 +1,9 @@
 # Regression test configuration for this workstation.
 # Copy to config.sh (gitignored) and edit. Sourced by bash.
 
-# Test project repository (the unpacked test project) and its pre-test state
+# Test project repository (the unpacked test project). Its branch and baseline tag come from the
+# configuration the test database selects (configurations.json; see environment.sh).
 TEST_REPO=/c/repo/tests/sqlcl-regression-demo
-BASE_BRANCH=main
-BASELINE_TAG=baseline
 
 # Saved SQLcl connections (conn -name ...): the installer, used by most tests and the reset,
 # and the project schema itself (needed to export ORDS, see tests 011 and 012)
@@ -12,7 +11,7 @@ SQLCL_CONN=proj_vm26
 SCHEMA_CONN=demo_vm26
 
 # Optional: your own reset command, run inside TEST_REPO instead of regression/reset/reset.sh.
-# It must put BASE_BRANCH on BASELINE_TAG and rebuild the database objects.
+# It must put BASE_BRANCH on BASELINE_TAG (set by the configuration) and rebuild the database objects.
 # RESET_CMD='sql -nolog @scripts/sql/rebuild.sql'
 
 # Each run commits every test's leftovers to branches regression-<version>-<timestamp>[-<id>]
@@ -21,7 +20,7 @@ SCHEMA_CONN=demo_vm26
 KEEP_TEST_BRANCHES=false
 
 # Each test's own messages are always shown while it runs. true also shows every SQLcl
-# command's output live (noisy; it still goes to the logs in results/<version>/logs/ too).
+# command's output live (noisy; it still goes to the logs in results/<configuration>/<version>/logs/ too).
 SHOW_SQLCL_OUTPUT=false
 
 # Project schema, APEX workspace and application in the baseline
@@ -38,5 +37,6 @@ SQLCL_HOME_26_1=/c/Install/sqlcl-26.1/sqlcl
 SQLCL_HOME_26_2=/c/Install/sqlcl-26.2/sqlcl
 SQLCL_HOME_26_3=/c/Install/sqlcl-26.3/sqlcl
 SQLCL_HOME_26_3_1=/c/Install/sqlcl-26.3.1/sqlcl
+SQLCL_HOME_26_3_2=/c/Install/sqlcl-26.3.2/sqlcl
 
 

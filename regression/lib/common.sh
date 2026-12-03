@@ -45,13 +45,22 @@ warn()  { echo "WARNING: $*" >&2; [[ -z ${COMMENT_FILE:-} ]] || echo "WARNING: $
 load_config() {
   local cfg="${REG_CONFIG:-$REG_ROOT/config.sh}"
   [[ -f $cfg ]] || die "missing $cfg (copy config.example.sh and edit it)"
+  local selected_branch=${BASE_BRANCH:-} selected_tag=${BASELINE_TAG:-}
   # shellcheck source=/dev/null
   source "$cfg"
   local v
-  for v in TEST_REPO BASE_BRANCH BASELINE_TAG SQLCL_CONN APEX_SCHEMA APEX_WORKSPACE APEX_APP_ID; do
+  for v in TEST_REPO SQLCL_CONN APEX_SCHEMA APEX_WORKSPACE APEX_APP_ID; do
     [[ -n ${!v:-} ]] || die "$v is not set in $cfg"
     export "${v?}"
   done
+  # The branch and baseline tag come from the configuration the database selects (kept when a
+  # parent script, such as run.sh calling reset.sh, has selected it already)
+  if [[ -n ${CONFIG_ID:-} ]]; then
+    BASE_BRANCH=$selected_branch BASELINE_TAG=$selected_tag
+  elif [[ -n ${BASE_BRANCH:-}${BASELINE_TAG:-} ]]; then
+    echo "NOTE: BASE_BRANCH and BASELINE_TAG in $cfg are ignored: each configuration in configurations.json names its own" >&2
+    unset BASE_BRANCH BASELINE_TAG
+  fi
   for v in SCHEMA_CONN APEX_SPARE_PAGE APEX_TITLE_PAGE RESET_CMD KEEP_TEST_BRANCHES SHOW_SQLCL_OUTPUT; do
     [[ -z ${!v:-} ]] || export "${v?}"
   done
@@ -103,6 +112,89 @@ set_apex_mode() {
 
 # ver_ge <a> <b>: true when version a >= version b
 ver_ge() { [[ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" == "$2" ]]; }
+
+# ver_in_range <version> <min> <max>: min <= version <= max. max is compared on its own
+# components only, so max 26.2 includes every 26.2.x; an empty min or max is unbounded.
+ver_in_range() {
+  ver_ge "$1" "$2" || return 1
+  [[ -n $3 ]] || return 0
+  local parts=${3//[^.]/}
+  ver_ge "$3" "$(cut -d. -f1-$((${#parts} + 1)) <<<"$1")"
+}
+
+# Configurations (configurations.json): the APEX, ORDS and database versions a set of results
+# belongs to, each with its own test-project branch and baseline tag, and the SQLcl versions
+# tested against it. The database run.sh connects to selects the configuration.
+
+# detect_environment <log>: ENV_APEX, ENV_ORDS and ENV_DB of the database SQLCL_CONN connects
+# to, e.g. 26.2.1, 26.3.1, 23.26.1.0.0. ENV_ORDS is empty when ORDS cannot be read; then the
+# configuration is chosen by APEX and the database alone.
+detect_environment() {
+  local log=$1
+  printf '%s\n' "set heading off feedback off pagesize 0 linesize 300" \
+    "select 'APEX|' || version_no from apex_release;" \
+    "select 'DB|' || version_full from product_component_version where rownum = 1;" \
+    "select 'ORDS|' || version from ords_metadata.ords_schema_version;" \
+    | sqlcl_script "$log" || true   # the ORDS query may fail; APEX and DB are checked below
+  env_field() { grep "^$1|" "$log" | head -1 | cut -d'|' -f2 | tr -d '\r '; }
+  ENV_APEX=$(env_field APEX)
+  ENV_DB=$(env_field DB)
+  ENV_ORDS=$(env_field ORDS | sed 's/\.r[0-9]*$//')   # 26.3.1.r3031615 -> 26.3.1
+  [[ -n $ENV_APEX && -n $ENV_DB ]] \
+    || die "cannot read the APEX and database versions as $SQLCL_CONN, see $log"
+  export ENV_APEX ENV_DB ENV_ORDS
+}
+
+# select_configuration <log>: detect the environment and pick the one configuration whose APEX,
+# ORDS and database ranges contain it. Sets CONFIG_ID, CONFIG_LABEL, CONFIG_STATUS,
+# CONFIG_SQLCL_MIN, CONFIG_SQLCL (space-separated), BASE_BRANCH and BASELINE_TAG.
+select_configuration() {
+  local file="$REG_ROOT/configurations.json" id amin amax omin omax dmin dmax matches=()
+  [[ -f $file ]] || die "missing $file"
+  detect_environment "$1"
+  while IFS=$'\x1f' read -r id amin amax omin omax dmin dmax; do
+    ver_in_range "$ENV_APEX" "$amin" "$amax" || continue
+    [[ -z $ENV_ORDS ]] || ver_in_range "$ENV_ORDS" "$omin" "$omax" || continue
+    ver_in_range "$ENV_DB" "$dmin" "$dmax" || continue
+    matches+=("$id")
+  done < <(jq -r '.[] | [.id, .apex.min, .apex.max, .ords.min, .ords.max, .db.min, .db.max]
+                  | map(. // "") | join("\u001f")' "$file")
+  local env="APEX $ENV_APEX, ORDS ${ENV_ORDS:-unknown}, database $ENV_DB"
+  ((${#matches[@]})) || die "$env: no configuration in configurations.json covers it; add one (see the sqlcl-regression skill)"
+  ((${#matches[@]} == 1)) || die "$env: more than one configuration covers it (${matches[*]}); make their ranges disjoint"
+  CONFIG_ID=${matches[0]}
+  IFS=$'\x1f' read -r CONFIG_LABEL CONFIG_STATUS CONFIG_SQLCL_MIN CONFIG_SQLCL BASE_BRANCH BASELINE_TAG < <(
+    jq -r --arg id "$CONFIG_ID" '.[] | select(.id == $id)
+      | [.label, .status, .sqlclMin // "", (.sqlcl // [] | join(" ")), .branch, .baselineTag]
+      | map(. // "") | join("\u001f")' "$file")
+  [[ -n $BASE_BRANCH && -n $BASELINE_TAG ]] || die "configuration $CONFIG_ID needs a branch and a baselineTag"
+  export CONFIG_ID CONFIG_LABEL CONFIG_STATUS CONFIG_SQLCL_MIN CONFIG_SQLCL BASE_BRANCH BASELINE_TAG
+}
+
+# config_versions <configuration>: SQLcl versions with results in results/<configuration>/,
+# ascending. Only results.json files that name that configuration count: results from before
+# a configuration existed (or moved there by hand) are ignored until a run replaces them.
+config_versions() {
+  local f
+  for f in "$REG_ROOT/results/$1"/*/results.json; do
+    [[ -f $f ]] || continue
+    if [[ $(jq -r '.configuration // ""' "$f") == "$1" ]]; then basename "$(dirname "$f")"; fi
+  done | sort -V
+}
+
+# require_baseline_tag: stop unless the test project has the configuration's baseline tag
+require_baseline_tag() {
+  git -C "$TEST_REPO" rev-parse -q --verify "refs/tags/$BASELINE_TAG" >/dev/null \
+    || die "the test project has no tag $BASELINE_TAG for configuration $CONFIG_ID: build its baseline first (reset/baseline.sh, see the sqlcl-regression skill)"
+}
+
+# require_sqlcl_in_configuration: stop unless SQLCL_VERSION is one the configuration tests
+require_sqlcl_in_configuration() {
+  [[ -z $CONFIG_SQLCL_MIN ]] || ver_ge "$SQLCL_VERSION" "$CONFIG_SQLCL_MIN" \
+    || die "configuration $CONFIG_ID (APEX $ENV_APEX) needs SQLcl $CONFIG_SQLCL_MIN or later, not $SQLCL_VERSION"
+  [[ " $CONFIG_SQLCL " == *" $SQLCL_VERSION "* ]] \
+    || die "SQLcl $SQLCL_VERSION is not in the sqlcl list of configuration $CONFIG_ID ($CONFIG_SQLCL) in configurations.json; add it there to test it"
+}
 
 # sqlcl_script <log>: run SQLcl commands from stdin inside TEST_REPO, connected as SQLCL_CONN
 # (connect as the schema instead with: as_schema sqlcl_script <log>)
@@ -357,16 +449,18 @@ write_results_md() {
     def esc: gsub("\\|"; "\\|") | gsub("<"; "&lt;");
     def mmss: if . == null then "–" else "\(. / 60 | floor):\(. % 60 | tostring | if length < 2 then "0" + . else . end)" end;
     def count(f): [.results[] | select(f)] | length;
-    (if (.priorVersion // "") == "" then "none (first version tested)" else .priorVersion end) as $prior
+    (if (.priorVersion // "") == "" then "none (first version tested in this configuration)" else .priorVersion end) as $prior
     | "# SQLcl \(.version) regression results", "",
-    "- \(.sqlcl)", "- Last run: \(.date), \(.runSeconds | mmss)\(if .partialRun then " (selected tests only)" else "" end); test time of all rows: \([.results[].seconds // 0] | add | mmss)",
+    "- \(.sqlcl)",
+    (if .configuration then "- Configuration: `\(.configuration)` (\(.configurationLabel))\(if .environment then "; tested on APEX \(.environment.apex), ORDS \(.environment.ords | if . == "" then "unknown" else . end), database \(.environment.db)" else "" end)" else empty end),
+    "- Last run: \(.date), \(.runSeconds | mmss)\(if .partialRun then " (selected tests only)" else "" end); test time of all rows: \([.results[].seconds // 0] | add | mmss)",
     "- Prior version: \($prior)", "- Baseline: `\(.baseline)`, test branch `\(.testBranch)`", "",
     "## Summary", "",
     "| Passed | Failed | New issues | Regressions | Still failing | Fixed | Errors | N/A | Workaround works | Workaround does not work |",
     "|---|---|---|---|---|---|---|---|---|---|",
     "| \(count(.result == "PASS")) | \(count(.result == "FAIL")) | \(count(.outcome == "NEW ISSUE")) | \(count(.outcome == "REGRESSION")) | \(count(.outcome == "STILL FAILING")) | \(count(.outcome == "FIXED")) | \(count(.result == "ERROR")) | \(count(.outcome == "N/A")) | \(count((.workaround // "") | startswith("works"))) | \(count((.workaround // "") | startswith("does not work"))) |",
     "",
-    "- Prior: result of the same test (and mode) in the prior version; empty when it was not run there",
+    "- Prior: result of the same test (and mode) in the prior SQLcl version of this configuration; empty when it was not run there",
     "- Outcome: OK (passed), NEW ISSUE (failed, no prior result), REGRESSION (passed in the prior version), STILL FAILING (failed there too), FIXED (failed there, passes now)",
     "- Mode: APEX export mode the test ran in (`readable`: apex.apexlang not set, `apexlang`: apex.apexlang=true, `–`: does not depend on it)",
     "- Workaround: result of the workaround check, for tests that make one; it never changes the outcome",

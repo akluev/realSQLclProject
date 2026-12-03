@@ -16,12 +16,10 @@
     "articleUrl": null,
     "modes": {
       "readable": {
-        "introducedIn": "26.1.2",
-        "lastFailedIn": "26.3.1"
+        "introducedIn": "26.1.2"
       },
       "apexlang": {
         "introducedIn": "26.1.2",
-        "lastFailedIn": "26.3.0",
         "fixedIn": "26.3.1"
       }
     }
@@ -44,14 +42,12 @@
     "modes": {
       "readable": {
         "introducedIn": "26.1.2",
-        "fixedIn": "26.2.2",
-        "lastFailedIn": "26.1.2"
+        "fixedIn": "26.2.2"
       },
       "apexlang": {
         "introducedIn": "26.2.2",
         "fixedIn": "26.3.1",
-        "oracleStatus": "fixed in 26.3.1 (not reported; the readable-mode fix of 26.2.2 did not cover APEXlang mode)",
-        "lastFailedIn": "26.3.0"
+        "oracleStatus": "fixed in 26.3.1 (not reported; the readable-mode fix of 26.2.2 did not cover APEXlang mode)"
       }
     }
   },
@@ -71,9 +67,7 @@
     "script": "issues/003/test.sh",
     "articleUrl": "https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#the-old-export-defects-remain",
     "modes": {
-      "readable": {
-        "lastFailedIn": "26.3.1"
-      },
+      "readable": {},
       "apexlang": {}
     }
   },
@@ -86,7 +80,6 @@
     "active": true,
     "introducedIn": null,
     "fixedIn": "26.3.0",
-    "lastFailedIn": "26.2.2",
     "oracleStatus": "confirmed and filed (Oussama Assouar-Oracle, Aug 27 2026)",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/sqlcl-project-synonyms-are-not-exported-with-o-switch-0194",
     "docRef": "docs/10.1-sqlcl_project_bugs.md#18--o-option-of-project-export-does-not-export-synonyms",
@@ -113,12 +106,10 @@
     "script": "issues/005/test.sh",
     "modes": {
       "readable": {
-        "introducedIn": "26.1.2",
-        "lastFailedIn": "26.3.1"
+        "introducedIn": "26.1.2"
       },
       "apexlang": {
         "introducedIn": "26.1.2",
-        "lastFailedIn": "26.3.0",
         "fixedIn": "26.3.1"
       }
     }
@@ -141,12 +132,10 @@
     "modes": {
       "readable": {
         "testFrom": "26.1.2",
-        "introducedIn": "26.2.2",
-        "lastFailedIn": "26.3.1"
+        "introducedIn": "26.2.2"
       },
       "apexlang": {
         "introducedIn": "26.2.2",
-        "lastFailedIn": "26.3.1",
         "oracleStatus": "intended by Oracle (Neil Fernandez-Oracle, Sep 2026), but contradicts the documentation",
         "workaround": "None; do not enable apex.apexlang.",
         "articleUrl": "https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#a-useful-deployment-option-also-reorganises-the-source"
@@ -171,12 +160,10 @@
     "script": "issues/007/test.sh",
     "modes": {
       "readable": {
-        "introducedIn": "26.2",
-        "lastFailedIn": "26.3.1"
+        "introducedIn": "26.2"
       },
       "apexlang": {
-        "introducedIn": "26.2",
-        "lastFailedIn": "26.3.1"
+        "introducedIn": "26.2"
       }
     }
   },
@@ -197,8 +184,7 @@
     "script": "issues/008/test.sh",
     "modes": {
       "readable": {
-        "introducedIn": "26.2.2",
-        "lastFailedIn": "26.3.1"
+        "introducedIn": "26.2.2"
       }
     }
   },
@@ -219,8 +205,7 @@
     "script": "issues/010/test.sh",
     "modes": {
       "apexlang": {
-        "introducedIn": "26.2.2",
-        "lastFailedIn": "26.3.1"
+        "introducedIn": "26.2.2"
       }
     }
   },
@@ -233,7 +218,6 @@
     "active": true,
     "introducedIn": "26.1.2",
     "fixedIn": null,
-    "lastFailedIn": "26.3.1",
     "oracleStatus": "confirmed (Oussama Assouar-Oracle, Sep 1 2026)",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/sqlcl-project-ords-export-should-use-configured-project-sch-9778",
     "docRef": "docs/10.1-sqlcl_project_bugs.md#new-sqlcl-2612--apexlang-bugs",
@@ -253,7 +237,6 @@
     "active": true,
     "introducedIn": null,
     "fixedIn": "26.1.2",
-    "lastFailedIn": null,
     "oracleStatus": "bug 38688471 reopened (danmcghan-Oracle, Jan 29 2026); not reproducible in the test project with SQLcl 26.1.2, so treated as fixed",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/sqlcl-project-stage-command-always-regenerates-ords-changes-1990",
     "docRef": "docs/10.1-sqlcl_project_bugs.md#16-stage-command-always-regenerates-ords-changesets-even-when-ords_schema-export-type-is-disabled",
@@ -273,7 +256,6 @@
     "active": true,
     "introducedIn": null,
     "fixedIn": "25.4.0",
-    "lastFailedIn": "25.3.2",
     "oracleStatus": "fixed in 25.4.0 (danmcghan-Oracle, Jan 8 2026)",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/sqlcl-project-extra-semicolon-added-by-project-export-when-1644",
     "docRef": null,
@@ -293,7 +275,6 @@
     "testFrom": "26.1.2",
     "introducedIn": "26.2.2",
     "fixedIn": null,
-    "lastFailedIn": "26.3.0",
     "oracleStatus": "intended by Oracle (Neil Fernandez-Oracle, Sep 2026), but contradicts the documentation",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/bug-sqlcl-26-2-2-project-export-apexlang-structure-is-incon-9777",
     "docRef": null,
@@ -321,8 +302,7 @@
     "script": "issues/015/test.sh",
     "modes": {
       "readable": {
-        "fixedIn": "26.2",
-        "lastFailedIn": "26.2.2"
+        "fixedIn": "26.2"
       },
       "apexlang": {
         "fixedIn": "26.2"
@@ -338,7 +318,6 @@
     "active": true,
     "introducedIn": null,
     "fixedIn": "26.1.2",
-    "lastFailedIn": "26.3.0",
     "oracleStatus": "setting confirmed on the forum; to be exposed through project config as the fix of the logged bug",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/sqlcl-project-please-split-ddl-statements-in-a-file-into-lo-8780",
     "docRef": "docs/10.2.-sqlcl_project_enhancements.md#21-split-ddl-statements-in-a-file-into-logical-changesets",
@@ -357,7 +336,6 @@
     "active": true,
     "introducedIn": "25.4.1",
     "fixedIn": "26.1",
-    "lastFailedIn": null,
     "oracleStatus": "fixed in SQLcl 26.1",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/sqlcl-25-4-1-project-windows-apex-changesets-redeployed-eve-3997",
     "docRef": null,
@@ -376,7 +354,6 @@
     "active": false,
     "introducedIn": null,
     "fixedIn": null,
-    "lastFailedIn": "26.3.0",
     "oracleStatus": "not reported",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/sqlcl-project-ords-export-should-use-configured-project-sch-9778",
     "docRef": null,
@@ -395,7 +372,6 @@
     "active": true,
     "introducedIn": null,
     "fixedIn": "26.1.2",
-    "lastFailedIn": null,
     "oracleStatus": "works (the baseline ORDS was exported and staged this way with SQLcl 26.1.2)",
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/sqlcl-project-ords-export-should-use-configured-project-sch-9778",
     "docRef": null,
@@ -416,7 +392,6 @@
     "testFrom": "26.1.2",
     "introducedIn": "26.3",
     "fixedIn": null,
-    "lastFailedIn": "26.3.0",
     "oracleStatus": "not reported",
     "forumUrl": null,
     "docRef": null,
@@ -447,8 +422,7 @@
       },
       "apexlang": {
         "introducedIn": "26.2.2",
-        "fixedIn": null,
-        "lastFailedIn": "26.3.1"
+        "fixedIn": null
       }
     }
   },
@@ -473,8 +447,7 @@
       },
       "apexlang": {
         "introducedIn": null,
-        "fixedIn": null,
-        "lastFailedIn": "26.3.1"
+        "fixedIn": null
       }
     },
     "resetBefore": true
@@ -501,8 +474,7 @@
       },
       "apexlang": {
         "introducedIn": "26.2.2",
-        "fixedIn": null,
-        "lastFailedIn": "26.3.1"
+        "fixedIn": null
       }
     },
     "resetBefore": true
@@ -526,7 +498,6 @@
       "readable": {
         "introducedIn": "26.2.2",
         "fixedIn": null,
-        "lastFailedIn": "26.3.1",
         "testFrom": "26.1.2"
       }
     }

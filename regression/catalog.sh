@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Write regression/tests.md, the readable catalogue of all tests, from tests.json.
-# Run it after every change to tests.json (run.sh does, since it updates lastFailedIn).
+# Run it after every change to tests.json.
 # Usage: regression/catalog.sh
 set -euo pipefail
 source "$(dirname "$0")/lib/common.sh"
@@ -14,21 +14,21 @@ def link($text; $url): if $url then "[\($text)](\($url))" else empty end;
 # one entry per test and APEX mode, with the mode fields applied ("" = mode-independent)
 def variants: if .modes then . as $t | .modes | to_entries | sort_by(.key)[] | $t + .value + {mode: .key}
               else . + {mode: ""} end;
-def versions: "Introduced: \(.introducedIn | v); fixed: \(.fixedIn | v); last failed: \(.lastFailedIn | v)\(if .testFrom then "; tested from \(.testFrom)" else "" end)";
+def versions: "Introduced: \(.introducedIn | v); fixed: \(.fixedIn | v)\(if .testFrom then "; tested from \(.testFrom)" else "" end)";
 sort_by(.id) as $t
 | [
   "# SQLcl Regression Tests",
   "",
   "Generated \($date) from [tests.json](tests.json); do not edit by hand, run `regression/catalog.sh`.",
   "",
-  "Each test checks one SQLcl Project issue. **Introduced** / **Fixed** are the SQLcl versions where the issue appeared and was fixed; a fixed issue keeps being tested to catch regressions. **Last failed** is the newest version the test failed on. Inactive tests are not run.",
+  "Each test checks one SQLcl Project issue. **Introduced** / **Fixed** are the SQLcl versions where the issue appeared and was fixed; a fixed issue keeps being tested to catch regressions. Which versions each test failed on, per configuration (the APEX, ORDS and database versions tested against), is in the [results](results/README.md). Inactive tests are not run.",
   "",
   "**Mode** is the APEX export mode: tests that depend on it run once per mode, with their own versions. `readable`: apex.apexlang not set (the baseline); `apexlang`: apex.apexlang=true (SQLcl 26.2 and later); `–`: does not depend on it.",
   "",
-  "| ID | Mode | Severity | Kind | Area | Issue | Introduced | Fixed | Last failed | Active |",
-  "|---|---|---|---|---|---|---|---|---|---|",
+  "| ID | Mode | Severity | Kind | Area | Issue | Introduced | Fixed | Active |",
+  "|---|---|---|---|---|---|---|---|---|",
   ($t[] | variants
-   | "| [\(.id)](#t\(.id)) | \(if .mode == "" then "–" else .mode end) | \(.severity // "") | \(.kind // "bug") | \(.area) | \(.title | esc) | \(.introducedIn | v) | \(.fixedIn | v) | \(.lastFailedIn | v) | \(if .active then "yes" else "no" end) |"),
+   | "| [\(.id)](#t\(.id)) | \(if .mode == "" then "–" else .mode end) | \(.severity // "") | \(.kind // "bug") | \(.area) | \(.title | esc) | \(.introducedIn | v) | \(.fixedIn | v) | \(if .active then "yes" else "no" end) |"),
   "",
   ($t[] |
     "<a id=\"t\(.id)\"></a>",

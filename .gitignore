@@ -12,4 +12,4 @@ tmp/
 
 # Regression testing: local config and raw logs
 regression/config.sh
-regression/results/*/logs/
+regression/results/*/*/logs/

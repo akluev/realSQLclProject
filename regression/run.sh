@@ -4,11 +4,14 @@
 #   e.g. regression/run.sh 26.1                  all active tests, both APEX modes
 #        regression/run.sh 26.2 002              one test, in every mode it has
 #        regression/run.sh 26.3 --mode apexlang  only the APEXlang-mode pass
+# The test database selects the configuration (configurations.json: APEX, ORDS and database
+# version ranges), which names the test project's branch and baseline tag and the SQLcl
+# versions it tests.
 # The database is reset once; tests run in passes, one per APEX export mode, each on its own
 # branch from BASELINE_TAG (see the isolation note below):
 #   readable  the baseline as it is: tests without "modes", and those with modes.readable
 #   apexlang  baseline + apex.apexlang=true: tests with modes.apexlang
-# Results: regression/results/<version>/results.md and results.json
+# Results: regression/results/<configuration>/<version>/results.md and results.json
 set -euo pipefail
 source "$(dirname "$0")/lib/common.sh"
 
@@ -26,23 +29,35 @@ require_tools
 load_config
 use_sqlcl "$label"
 
-OUT_DIR="$REG_ROOT/results/$SQLCL_VERSION"
+# Configuration: selected by the APEX, ORDS and database versions of the test database
+env_log=$(mktemp)
+select_configuration "$env_log"
+require_sqlcl_in_configuration
+require_baseline_tag
+
+CONFIG_DIR="$REG_ROOT/results/$CONFIG_ID"
+OUT_DIR="$CONFIG_DIR/$SQLCL_VERSION"
 LOG_ROOT="$OUT_DIR/logs"
 [[ $partial == true ]] || rm -rf "$LOG_ROOT"
 mkdir -p "$LOG_ROOT"
-echo "SQLcl $SQLCL_VERSION, test repo $TEST_REPO, APEX modes: $modes"
+mv "$env_log" "$LOG_ROOT/environment.log"
+echo "SQLcl $SQLCL_VERSION, configuration $CONFIG_ID (APEX $ENV_APEX, ORDS ${ENV_ORDS:-unknown}, database $ENV_DB)"
+echo "Test repo $TEST_REPO, branch $BASE_BRANCH at $BASELINE_TAG, APEX modes: $modes"
 run_start=$SECONDS
 
-# Prior version: the newest results/<version> below this one. Each test's outcome compares
-# its result with the result the same test (and mode) had there; none for the first version.
-prior_version=$(find "$REG_ROOT/results" -mindepth 2 -maxdepth 2 -name results.json 2>/dev/null \
-  | awk -F/ '{print $(NF-1)}' | { cat; echo "$SQLCL_VERSION"; } | sort -uV \
+# Prior version: the newest results/<configuration>/<version> below this one, in the same
+# configuration only. Each test's outcome compares its result with the result the same test
+# (and mode) had there. The first version of a configuration has none, so its failures are
+# NEW ISSUE even when an earlier configuration had them too.
+prior_version=$(config_versions "$CONFIG_ID" | { cat; echo "$SQLCL_VERSION"; } | sort -uV \
   | awk -v v="$SQLCL_VERSION" '$0 == v { print p; exit } { p = $0 }')
 prior_results='{}'
 if [[ -n $prior_version ]]; then
   prior_results=$(jq -c 'reduce .results[] as $r ({}; .["\($r.id)/\($r.mode // "")"] = $r.result)' \
-    "$REG_ROOT/results/$prior_version/results.json")
+    "$CONFIG_DIR/$prior_version/results.json")
   echo "Prior version: $prior_version"
+else
+  echo "Prior version: none (first version of configuration $CONFIG_ID)"
 fi
 
 repo() { git -C "$TEST_REPO" "$@"; }
@@ -84,11 +99,11 @@ app_intact() {
   [[ $(apex_page_count "${APEX_SPARE_PAGE:-100}") == 1 ]]
 }
 
-# Test branches. Only the latest run of a version keeps its branches.
+# Test branches. Only the latest run of a version (in a configuration) keeps its branches.
 # After each test, what it left behind is committed there as evidence.
-repo branch --list "regression-$SQLCL_VERSION-*" --format='%(refname:short)' \
+repo branch --list "regression-$CONFIG_ID-$SQLCL_VERSION-*" --format='%(refname:short)' \
   | xargs -r git -C "$TEST_REPO" branch -q -D
-RUN_BRANCH="regression-$SQLCL_VERSION-$(date +%Y%m%d-%H%M%S)"
+RUN_BRANCH="regression-$CONFIG_ID-$SQLCL_VERSION-$(date +%Y%m%d-%H%M%S)"
 commit_evidence() {
   [[ $(repo branch --show-current) == "$TEST_BRANCH" ]] || repo checkout -q -f "$TEST_BRANCH"
   repo add -A
@@ -241,33 +256,26 @@ new=$(jq -Rn --arg date "$run_date" '[inputs | split("\u001f")
      prior: .[7], result: .[8], outcome: .[9], comment: .[10], workaround: (.[11] // ""),
      seconds: (.[12] // "" | if . == "" then null else tonumber end), date: $date}]' <"$rows")
 old='[]'
-if [[ $partial == true && -f $OUT_DIR/results.json ]]; then old=$(jq '.results' "$OUT_DIR/results.json"); fi
+# Only rows of this configuration are kept: a results.json without it predates the configuration
+if [[ $partial == true && -f $OUT_DIR/results.json ]] \
+  && [[ $(jq -r '.configuration // ""' "$OUT_DIR/results.json") == "$CONFIG_ID" ]]; then
+  old=$(jq '.results' "$OUT_DIR/results.json")
+fi
 jq -n --argjson old "$old" --argjson new "$new" --arg sqlcl "$SQLCL_RELEASE" \
   --arg version "$SQLCL_VERSION" --arg date "$run_date" --arg prior "$prior_version" \
   --argjson seconds $((SECONDS - run_start)) --arg partial "$partial" \
-  --arg baseline "$BASELINE_TAG ($baseline)" --arg branch "$branch_note" '
+  --arg baseline "$BASELINE_TAG ($baseline)" --arg branch "$branch_note" \
+  --arg config "$CONFIG_ID" --arg label "$CONFIG_LABEL" \
+  --arg apex "$ENV_APEX" --arg ords "$ENV_ORDS" --arg db "$ENV_DB" '
   def key: "\(.id)/\(.mode // "")";
   ($new | map(key)) as $keys
-  | { sqlcl: $sqlcl, version: $version, date: $date, priorVersion: $prior,
+  | { sqlcl: $sqlcl, version: $version, configuration: $config, configurationLabel: $label,
+      environment: {apex: $apex, ords: $ords, db: $db},
+      date: $date, priorVersion: $prior,
       runSeconds: $seconds, partialRun: ($partial == "true"), baseline: $baseline, testBranch: $branch,
       results: ($old | map(select(key as $k | $keys | index($k) | not))) + $new
                | sort_by(.id, .mode // "") }
 ' >"$OUT_DIR/results.json"
 write_results_md "$OUT_DIR"
-
-# lastFailedIn in tests.json: the newest version each test (in each mode) has failed on
-catalog="$REG_ROOT/tests.json"
-while IFS=$'\t' read -r id tmode; do
-  [[ -n $id ]] || continue
-  path='.lastFailedIn'
-  [[ -z $tmode ]] || path=".modes.$tmode.lastFailedIn"
-  last=$(jq -r --arg id "$id" ".[] | select(.id == \$id) | $path // \"\"" "$catalog")
-  if [[ -z $last ]] || ver_ge "$SQLCL_VERSION" "$last"; then
-    jq --indent 2 --arg id "$id" --arg v "$SQLCL_VERSION" \
-      "map(if .id == \$id then $path = \$v else . end)" "$catalog" >"$catalog.tmp"
-    mv "$catalog.tmp" "$catalog"
-  fi
-done < <(jq -r '.[] | select(.result == "FAIL") | [.id, .mode] | @tsv' <<<"$new")
-bash "$REG_ROOT/catalog.sh" >/dev/null
 
 echo "Results: $OUT_DIR/results.md"
