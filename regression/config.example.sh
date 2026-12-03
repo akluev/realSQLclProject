@@ -7,7 +7,7 @@ TEST_REPO=/c/repo/tests/sqlcl-regression-demo
 
 # Saved SQLcl connections (conn -name ...): the installer, used by most tests and the reset,
 # and the project schema itself (needed to export ORDS, see tests 011 and 012)
-SQLCL_CONN=proj_vm26
+SQLCL_CONN=demo_dep_vm26
 SCHEMA_CONN=demo_vm26
 
 # Optional: your own reset command, run inside TEST_REPO instead of regression/reset/reset.sh.
