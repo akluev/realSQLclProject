@@ -20,7 +20,7 @@ if git -C "$TEST_REPO" rev-parse -q --verify "refs/tags/$BASELINE_TAG" >/dev/nul
 fi
 cat <<EOF
 APEX:          $ENV_APEX
-ORDS:          ${ENV_ORDS:-unknown (ords_metadata.ords_schema_version not readable)}
+ORDS:          $ENV_ORDS
 Database:      $ENV_DB
 Configuration: $CONFIG_ID ($CONFIG_LABEL), $CONFIG_STATUS
 Test project:  branch $BASE_BRANCH, tag $BASELINE_TAG: $tag

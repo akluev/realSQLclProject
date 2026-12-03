@@ -1,9 +1,9 @@
 [
   {
     "id": "apex26.1",
-    "label": "APEX 26.1, ORDS 26.1-26.3, Oracle AI Database 23.26 Free",
+    "label": "APEX 26.1, ORDS 26.1, Oracle AI Database 23.26 Free",
     "apex": { "min": "26.1", "max": "26.1" },
-    "ords": { "min": "26.1.1", "max": "26.3" },
+    "ords": { "min": "26.1.1", "max": "26.2" },
     "db": { "min": "23.26.1", "max": "23.26.4" },
     "branch": "apex26.1",
     "baselineTag": "baseline-apex26.1",

@@ -31,7 +31,7 @@ What SQLcl exports and stages depends on more than SQLcl: a new ORDS writes its 
 |---|---|
 | `id` | Descriptive: `apex26.2`; when the database alone changes behaviour, `apex26.2-db27`. Also the folder `results/<id>/` and part of the test branch names. |
 | `label` | One line for the reports. |
-| `apex`, `ords`, `db` | `{"min", "max"}` version ranges. `max` is compared on its own components, so `"max": "26.2"` includes every 26.2.x; a missing `max` is unbounded. ORDS is read from `ords_metadata.ords_schema_version` (`26.3.1.r3031615` counts as 26.3.1); if it cannot be read, APEX and the database decide alone. The database version is `version_full` of `product_component_version`. |
+| `apex`, `ords`, `db` | `{"min", "max"}` version ranges. `max` is compared on its own components, so `"max": "26.2"` includes every 26.2.x; a missing `max` is unbounded. ORDS is read from `ords_metadata.ords_schema_version` (`26.3.1.r3031615` counts as 26.3.1), APEX from `apex_release.version_no`; all three are required, and the run stops if the installer cannot read one. The database version is `version_full` of `product_component_version`. |
 | `branch`, `baselineTag` | The test project's branch and baseline tag for this configuration (they replace `BASE_BRANCH`/`BASELINE_TAG` in `config.sh`). The active configuration uses `main`; an archived one keeps its own branch. |
 | `sqlclMin` | Oldest SQLcl that works with this APEX; `run.sh` refuses older ones. |
 | `sqlcl` | The SQLcl versions tested in this configuration, full versions (`26.3.0`), and so the report's columns. `run.sh` refuses a version not listed: add it when the user wants it tested. Keep it short (about five); drop old versions when the user no longer has them. |

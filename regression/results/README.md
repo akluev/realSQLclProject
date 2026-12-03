@@ -5,4 +5,4 @@ Generated 2026-12-03. Results are kept per **configuration**: the APEX, ORDS and
 | Configuration | APEX | ORDS | Database | SQLcl planned | Status | Latest tested | Passed | Failed | Regressions | New issues | Fixed | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | apex26.2 | 26.2 | 26.3 | 23.26.1 to 23.26.4 | 26.3.0, 26.3.1, 26.3.2 | active | not run yet |  |  |  |  |  |  |
-| [apex26.1](apex26.1/README.md) | 26.1 | 26.1.1 to 26.3 | 23.26.1 to 23.26.4 | 26.1.2, 26.2.2, 26.3.0, 26.3.1 | archived | 26.3.1 | 17 | 14 | 0 | 0 | 3 | 0 |
+| [apex26.1](apex26.1/README.md) | 26.1 | 26.1.1 to 26.2 | 23.26.1 to 23.26.4 | 26.1.2, 26.2.2, 26.3.0, 26.3.1 | archived | 26.3.1 | 17 | 14 | 0 | 0 | 3 | 0 |

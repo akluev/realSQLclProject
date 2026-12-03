@@ -1,6 +1,6 @@
 # SQLcl regression report: configuration `apex26.1`
 
-APEX 26.1, ORDS 26.1-26.3, Oracle AI Database 23.26 Free. APEX 26.1, ORDS 26.1.1 to 26.3, database 23.26.1 to 23.26.4; archived. [All configurations](../README.md).
+APEX 26.1, ORDS 26.1, Oracle AI Database 23.26 Free. APEX 26.1, ORDS 26.1.1 to 26.2, database 23.26.1 to 23.26.4; archived. [All configurations](../README.md).
 
 Generated 2026-12-03 from tests.json and the results of SQLcl 26.1.2, 26.2.2, 26.3.0, 26.3.1 in this configuration. Each outcome compares with the prior SQLcl version of the same configuration; the first version has no prior, so its failures are new issues. Tests that depend on the APEX export mode are listed per mode: `readable` (apex.apexlang not set) and `apexlang` (apex.apexlang=true).
 

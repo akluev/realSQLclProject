@@ -127,22 +127,21 @@ ver_in_range() {
 # tested against it. The database run.sh connects to selects the configuration.
 
 # detect_environment <log>: ENV_APEX, ENV_ORDS and ENV_DB of the database SQLCL_CONN connects
-# to, e.g. 26.2.1, 26.3.1, 23.26.1.0.0. ENV_ORDS is empty when ORDS cannot be read; then the
-# configuration is chosen by APEX and the database alone.
+# to, e.g. 26.2.1, 26.3.1, 23.26.1.0.0. All three are required.
 detect_environment() {
   local log=$1
   printf '%s\n' "set heading off feedback off pagesize 0 linesize 300" \
     "select 'APEX|' || version_no from apex_release;" \
-    "select 'DB|' || version_full from product_component_version where rownum = 1;" \
     "select 'ORDS|' || version from ords_metadata.ords_schema_version;" \
-    | sqlcl_script "$log" || true   # the ORDS query may fail; APEX and DB are checked below
+    "select 'DB|' || version_full from product_component_version where rownum = 1;" \
+    | sqlcl_script "$log" || true   # a failed query leaves its version empty, checked below
   env_field() { grep "^$1|" "$log" | head -1 | cut -d'|' -f2 | tr -d '\r '; }
   ENV_APEX=$(env_field APEX)
-  ENV_DB=$(env_field DB)
   ENV_ORDS=$(env_field ORDS | sed 's/\.r[0-9]*$//')   # 26.3.1.r3031615 -> 26.3.1
-  [[ -n $ENV_APEX && -n $ENV_DB ]] \
-    || die "cannot read the APEX and database versions as $SQLCL_CONN, see $log"
-  export ENV_APEX ENV_DB ENV_ORDS
+  ENV_DB=$(env_field DB)
+  [[ -n $ENV_APEX && -n $ENV_ORDS && -n $ENV_DB ]] \
+    || die "cannot read the APEX (apex_release), ORDS (ords_metadata.ords_schema_version) and database (product_component_version) versions as $SQLCL_CONN: $(grep -m1 -E 'ORA-|SP2-|Error' "$log" | tr -d '\r')"
+  export ENV_APEX ENV_ORDS ENV_DB
 }
 
 # select_configuration <log>: detect the environment and pick the one configuration whose APEX,
@@ -154,12 +153,12 @@ select_configuration() {
   detect_environment "$1"
   while IFS=$'\x1f' read -r id amin amax omin omax dmin dmax; do
     ver_in_range "$ENV_APEX" "$amin" "$amax" || continue
-    [[ -z $ENV_ORDS ]] || ver_in_range "$ENV_ORDS" "$omin" "$omax" || continue
+    ver_in_range "$ENV_ORDS" "$omin" "$omax" || continue
     ver_in_range "$ENV_DB" "$dmin" "$dmax" || continue
     matches+=("$id")
   done < <(jq -r '.[] | [.id, .apex.min, .apex.max, .ords.min, .ords.max, .db.min, .db.max]
                   | map(. // "") | join("\u001f")' "$file")
-  local env="APEX $ENV_APEX, ORDS ${ENV_ORDS:-unknown}, database $ENV_DB"
+  local env="APEX $ENV_APEX, ORDS $ENV_ORDS, database $ENV_DB"
   ((${#matches[@]})) || die "$env: no configuration in configurations.json covers it; add one (see the sqlcl-regression skill)"
   ((${#matches[@]} == 1)) || die "$env: more than one configuration covers it (${matches[*]}); make their ranges disjoint"
   CONFIG_ID=${matches[0]}
@@ -452,7 +451,7 @@ write_results_md() {
     (if (.priorVersion // "") == "" then "none (first version tested in this configuration)" else .priorVersion end) as $prior
     | "# SQLcl \(.version) regression results", "",
     "- \(.sqlcl)",
-    (if .configuration then "- Configuration: `\(.configuration)` (\(.configurationLabel))\(if .environment then "; tested on APEX \(.environment.apex), ORDS \(.environment.ords | if . == "" then "unknown" else . end), database \(.environment.db)" else "" end)" else empty end),
+    (if .configuration then "- Configuration: `\(.configuration)` (\(.configurationLabel))\(if .environment then "; tested on APEX \(.environment.apex), ORDS \(.environment.ords), database \(.environment.db)" else "" end)" else empty end),
     "- Last run: \(.date), \(.runSeconds | mmss)\(if .partialRun then " (selected tests only)" else "" end); test time of all rows: \([.results[].seconds // 0] | add | mmss)",
     "- Prior version: \($prior)", "- Baseline: `\(.baseline)`, test branch `\(.testBranch)`", "",
     "## Summary", "",

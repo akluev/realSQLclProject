@@ -41,7 +41,7 @@ LOG_ROOT="$OUT_DIR/logs"
 [[ $partial == true ]] || rm -rf "$LOG_ROOT"
 mkdir -p "$LOG_ROOT"
 mv "$env_log" "$LOG_ROOT/environment.log"
-echo "SQLcl $SQLCL_VERSION, configuration $CONFIG_ID (APEX $ENV_APEX, ORDS ${ENV_ORDS:-unknown}, database $ENV_DB)"
+echo "SQLcl $SQLCL_VERSION, configuration $CONFIG_ID (APEX $ENV_APEX, ORDS $ENV_ORDS, database $ENV_DB)"
 echo "Test repo $TEST_REPO, branch $BASE_BRANCH at $BASELINE_TAG, APEX modes: $modes"
 run_start=$SECONDS
 
