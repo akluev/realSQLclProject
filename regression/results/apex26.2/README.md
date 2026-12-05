@@ -12,7 +12,8 @@ Generated 2026-12-04 from tests.json and the results of SQLcl 26.3.0, 26.3.1, 26
 
 **New issues** (failing, not tested in the prior version):
 
-- none
+- 025 P0 A changeset whose apex import fails is recorded as run, and Liquibase reports "Update has been successful": apex import failed (Could not find file or directory with inputPath: C:\repo\tests\sqlcl-regression-demo\dist\reg_025_does_not_exist), yet Liquibase reported 'Update has been successful' and DATABASECHANGELOG records the changeset as run
+- 026 (apexlang) P0 With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace): application 106 not installed by demo1/demo1.xml (2 workspaces for DEMO1): Multiple workspaces available, use the workspaceId or the workspace option.
 
 **Fixed** (failed in the prior version, passes now; check and set `fixedIn`):
 
@@ -26,7 +27,8 @@ Generated 2026-12-04 from tests.json and the results of SQLcl 26.3.0, 26.3.1, 26
 
 | Severity | ID | Mode | Area | Issue | Since | Workaround | Workaround tested |
 |---|---|---|---|---|---|---|---|
-| P0 | 023 | apexlang | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once | 26.2.2 | None known for the generated APEXlang install. | – |
+| P0 | 025 | – | deploy | A changeset whose apex import fails is recorded as run, and Liquibase reports "Update has been successful" | ? | None in the deployment itself: read the deploy output for apex import errors, and check the application exists afterwards. | – |
+| P0 | 026 | apexlang | deploy | With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace) | 26.2.2 | Set apex.&lt;key>.workspace=&lt;workspace> in the properties file the deploy reads (dist/env/test.properties for dist/install.sql); &lt;key> is the alias in APEXlang mode, the application id in readable mode. | works: apex.demo1.workspace=DEMO1 in dist/env/test.properties |
 | P1 | 005 | readable | export | [APEXlang source written by project export fails apex validate](https://forums.oracle.com/ords/apexds/post/sqlcl-project-export-lowercases-apexlang-file-and-folder-na-5571) | 26.1.2 | Run `apex export -applicationid &lt;id> -exptype APEXLANG -dir src/database/&lt;schema>/apex_apps/f&lt;id> -f` after `project export`. | – |
 | P1 | 006 | apexlang | export | [project export does not use the documented f&lt;app_id>/&lt;app-alias>/ folder](https://forums.oracle.com/ords/apexds/post/bug-sqlcl-26-2-2-project-export-apexlang-structure-is-incon-9777) | 26.2.2 | None; do not enable apex.apexlang. | – |
 | P1 | 006 | readable | export | [project export does not use the documented f&lt;app_id>/&lt;app-alias>/ folder](https://forums.oracle.com/ords/apexds/post/bug-sqlcl-26-2-2-project-export-apexlang-structure-is-incon-9777) | 26.2.2 | None; stay on SQLcl 26.1. | – |
@@ -71,6 +73,9 @@ Generated 2026-12-04 from tests.json and the results of SQLcl 26.3.0, 26.3.1, 26
 | 021 | readable | P2 | export | A second project export of an APEX application, with nothing changed, fails in APEXlang mode | PASS | PASS | PASS | – |
 | 022 | apexlang | P1 | stage | After the application deployment is regenerated from scratch, project stage writes more than the controller of the APEX mode (APEXlang: legacy f&lt;app_id> entries come back) | **FAIL: new** | FAIL | FAIL | 26.3.2 |
 | 022 | readable | P1 | stage | After the application deployment is regenerated from scratch, project stage writes more than the controller of the APEX mode (APEXlang: legacy f&lt;app_id> entries come back) | PASS | PASS | PASS | – |
-| 023 | apexlang | P0 | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once | **FAIL: new** | FAIL | FAIL | 26.3.2 |
-| 023 | readable | P0 | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once | **FAIL: new** | **PASS: fixed** | PASS | 26.3.0 |
+| 023 | apexlang | P0 | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once (retired) | **FAIL: new** | FAIL | FAIL | 26.3.2 |
+| 023 | readable | P0 | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once (retired) | **FAIL: new** | **PASS: fixed** | PASS | 26.3.0 |
 | 024 | readable | P1 | stage | [project stage regenerates f&lt;app_id>.sql but not the sqlcl_checksum in f&lt;app_id>.xml, so a changed APEX application is not redeployed](https://forums.oracle.com/ords/apexds/post/sqlcl-26-3-projects-not-updating-the-apex-xml-sqlcl-checksu-8305) | **FAIL: new** | FAIL | **PASS: fixed** | 26.3.1 |
+| 025 | – | P0 | deploy | A changeset whose apex import fails is recorded as run, and Liquibase reports "Update has been successful" |  |  | **FAIL: new** | 26.3.2 |
+| 026 | apexlang | P0 | deploy | With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace) |  |  | **FAIL: new** | 26.3.2 |
+| 026 | readable | P0 | deploy | With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace) |  |  | PASS | – |

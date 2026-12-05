@@ -78,7 +78,7 @@ SQLcl exports an APEX application differently depending on `apex.apexlang` in `p
 
 Only records with `"active": true`, in every mode they list (or the readable pass when they have no `modes`). A test is not run (N/A) on a version below its `introducedIn`, unless `testFrom` is set and reached (a regression: the behaviour worked before `introducedIn`); never test backwards.
 
-A fixed issue stays active and keeps being tested in every later version; that is what catches regressions. Set `"active": false` only when the user says an issue or the versions it applies to are no longer of interest.
+A fixed issue stays active and keeps being tested in every later version; that is what catches regressions. Set `"active": false` only when the user says an issue or the versions it applies to are no longer of interest. A retired test (`"active": false`, e.g. 023, split into 025 and 026) keeps its rows, marked (retired), in the reports of configurations where it has results; in an active configuration it leaves "what needs attention" and the open issues.
 
 ## Outcomes: compared with the prior version
 
@@ -134,7 +134,7 @@ When a bug turns out to differ between modes, add `modes` to its record rather t
 3. End with `pass "<comment>"`, `fail "<comment>"` or `error "<comment>"` (exit 0/1/2). The comment goes into the results table: say what was observed, with names and numbers.
 4. Rules:
    - Use only documented SQLcl commands, as a user would. Never the user's personal aliases or scripts.
-   - Do not deploy (`lb update`, `project deploy`, `dist/install.sql`): the suite tests export and stage, and changes a test needs are made directly in the database and undone in its trap. The exception is a test whose subject is the deployment itself (023): area `deploy` (runs last), `"resetBefore"` and `"resetAfter": true` so the runner rebuilds the database right after it. Reading what the reset's own install recorded (017) is not deploying.
+   - Do not deploy (`lb update`, `project deploy`, `dist/install.sql`): the suite tests export and stage, and changes a test needs are made directly in the database and undone in its trap. The exception is a test whose subject is the deployment itself (025, 026): area `deploy` (runs last), `"resetBefore"` and `"resetAfter": true` so the runner rebuilds the database right after it. Deploy with `project_deploy` (dist/install.sql as the installer) and judge from the database (black box: does the application exist, is the changeset recorded), never from what Liquibase reports. Reading what the reset's own install recorded (017) is not deploying.
    - SQLcl often exits 0 on failure: decide from files, query results or output text (`Validation successful`, `Import successful`, `Stage processing completed`).
    - Pass paths to SQLcl through `native_path` (Git Bash paths are not Windows paths). SQLcl runs with the test project as its working directory, so repo-relative paths also work.
    - Name database objects `REG_<id>_*`, and drop them in an `EXIT` trap. Restore files with `restore_from_baseline <path>`.
@@ -149,7 +149,7 @@ When a bug turns out to differ between modes, add `modes` to its record rather t
 5. Run the new test on a version that has the issue and on one that does not, if available, in each of its modes: `bash regression/run.sh 26.3 <id>` (only versions of the current configuration can run). Both outcomes must come out right before the test counts as done.
 6. Keep `tests.md` in sync: after **any** change to `tests.json` (new test, changed fields, `fixedIn` agreed with the user, deactivation), run `bash regression/catalog.sh` and commit `tests.json` and `tests.md` together.
 
-Helpers in `lib/common.sh`: `workaround`, `base_ref`, `apex_apps_dir`, `exported_app_dir`, `set_apex_mode`, `sqlcl_script`, `as_schema`, `sql_value`, `native_path`, `apex_alias`, `drop_workaround`, `outside_apex_changes`, `fresh_apex_export`, `export_apex_app` (shared, once per run), `keep_only_apex_export`, `restore_from_baseline`, `restore_apex_app_dir`, `apex_import`, `apex_page_count`, `remove_page_in_apex`, `restore_apex_app`, `baseline_apexlang_copy`, `isolate_branch` / `leave_branch`, `commit_all`, `project_stage`, `first_error`, `ver_ge`, `ver_in_range`.
+Helpers in `lib/common.sh`: `workaround`, `base_ref`, `apex_apps_dir`, `exported_app_dir`, `set_apex_mode`, `sqlcl_script`, `as_schema`, `sql_value`, `native_path`, `apex_alias`, `drop_workaround`, `outside_apex_changes`, `fresh_apex_export`, `export_apex_app` (shared, once per run), `keep_only_apex_export`, `restore_from_baseline`, `restore_apex_app_dir`, `apex_import`, `apex_page_count`, `remove_page_in_apex`, `restore_apex_app`, `baseline_apexlang_copy`, `isolate_branch` / `leave_branch`, `commit_all`, `project_stage`, `project_deploy`, `deploy_problem`, `first_error`, `ver_ge`, `ver_in_range`.
 
 ## Changing the baseline
 

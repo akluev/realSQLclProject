@@ -8,12 +8,12 @@
     "ords": "26.3.1",
     "db": "23.26.1.0.0"
   },
-  "date": "2026-12-04 20:59",
+  "date": "2026-12-04 22:09",
   "priorVersion": "26.3.1",
-  "runSeconds": 2139,
-  "partialRun": false,
+  "runSeconds": 386,
+  "partialRun": true,
   "baseline": "baseline-apex26.2 (281e8c4)",
-  "testBranch": "regression-apex26.2-26.3.2-20261204-202342*",
+  "testBranch": "regression-apex26.2-26.3.2-20261204-220259*",
   "results": [
     {
       "id": "001",
@@ -510,6 +510,54 @@
       "workaround": "",
       "seconds": 126,
       "date": "2026-12-04 20:59"
+    },
+    {
+      "id": "025",
+      "mode": "",
+      "area": "deploy",
+      "kind": "bug",
+      "severity": "P0",
+      "title": "A changeset whose apex import fails is recorded as run, and Liquibase reports \"Update has been successful\"",
+      "url": "",
+      "prior": "",
+      "result": "FAIL",
+      "outcome": "NEW ISSUE",
+      "comment": "apex import failed (Could not find file or directory with inputPath: C:\\repo\\tests\\sqlcl-regression-demo\\dist\\reg_025_does_not_exist), yet Liquibase reported 'Update has been successful' and DATABASECHANGELOG records the changeset as run",
+      "workaround": "",
+      "seconds": 35,
+      "date": "2026-12-04 21:55"
+    },
+    {
+      "id": "026",
+      "mode": "apexlang",
+      "area": "deploy",
+      "kind": "bug",
+      "severity": "P0",
+      "title": "With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace)",
+      "url": "",
+      "prior": "",
+      "result": "FAIL",
+      "outcome": "NEW ISSUE",
+      "comment": "application 106 not installed by demo1/demo1.xml (2 workspaces for DEMO1): Multiple workspaces available, use the workspaceId or the workspace option.",
+      "workaround": "works: apex.demo1.workspace=DEMO1 in dist/env/test.properties",
+      "seconds": 151,
+      "date": "2026-12-04 22:09"
+    },
+    {
+      "id": "026",
+      "mode": "readable",
+      "area": "deploy",
+      "kind": "bug",
+      "severity": "P0",
+      "title": "With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace)",
+      "url": "",
+      "prior": "",
+      "result": "PASS",
+      "outcome": "OK",
+      "comment": "deployed through f106/f106.xml into DEMO1 (2 workspaces for DEMO1) (apex.106.workspace set by the baseline's test.properties)",
+      "workaround": "",
+      "seconds": 89,
+      "date": "2026-12-04 22:09"
     }
   ]
 }

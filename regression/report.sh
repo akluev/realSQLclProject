@@ -32,7 +32,8 @@ def esc: gsub("\\|"; "\\|") | gsub("<"; "&lt;");
 def key: "\(.id)/\(.mode // "")";
 def name: if .mode == "" then .id else "\(.id) (\(.mode))" end;
 def link: (.forumUrl // .articleUrl) as $u
-  | (if .kind == "enhancement" then " (enhancement)" else "" end) as $k
+  | ((if .kind == "enhancement" then " (enhancement)" else "" end)
+     + (if .active then "" else " (retired)" end)) as $k
   | (.title | esc) as $title
   | if $u then "[\($title)](\($u))\($k)" else "\($title)\($k)" end;
 def range: if .min == .max then .min elif (.max // "") == "" then "\(.min) and later" else "\(.min) to \(.max)" end;
@@ -45,12 +46,16 @@ def variants: if .modes then . as $t | .modes | to_entries | sort_by(.key)[] | $
 | ($runs | map({key: .version, value: (.results | map({key: key, value: .}) | from_entries)})
          | from_entries) as $by
 | ($versions | split(" ")) as $vs
-| ([$tests[0][] | select(.active) | variants]
+# a test (and mode) is listed when it has a result in this configuration (a retired test keeps its
+# rows where it ran), or when it is active and the configuration still runs
+| ([$tests[0][] | variants | key as $k
+    | select(([$vs[] | select($by[.][$k] != null)] | length > 0) or (.active and $c.status == "active"))]
    | sort_by(.id, .mode)) as $t
 | $by[$latest] as $L
 # newest version the test (and mode) failed on in this configuration
 | def lastfailed: key as $k | [$vs[] | select($by[.][$k].result == "FAIL")] | last // "–";
-  def items(o): [$t[] | select($L[key].outcome == o)
+  def current: .active or $c.status != "active";
+  def items(o): [$t[] | select(current and $L[key].outcome == o)
                 | "- \(name) \(.severity) \(link): \($L[key].comment | esc)"]
                 | if length == 0 then ["- none"] else . end;
 [
@@ -70,7 +75,7 @@ def variants: if .modes then . as $t | .modes | to_entries | sort_by(.key)[] | $
   "",
   "| Severity | ID | Mode | Area | Issue | Since | Workaround | Workaround tested |",
   "|---|---|---|---|---|---|---|---|",
-  ([$t[] | select($L[key].result == "FAIL")] | sort_by(.severity | sevrank)[]
+  ([$t[] | select(current and $L[key].result == "FAIL")] | sort_by(.severity | sevrank)[]
    | "| \(.severity) | \(.id) | \(if .mode == "" then "–" else .mode end) | \(.area) | \(link) | \(.introducedIn // "?") | \((.workaround // "") | esc) | \(($L[key].workaround // "") | if . == "" then "–" else esc end) |"),
   "",
   "## Results by version",

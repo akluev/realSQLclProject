@@ -458,14 +458,14 @@
     "severity": "P0",
     "title": "APEX deployment with the schema in two workspaces: APEXlang fails (\"Multiple workspaces available\") and records the failed changeset as run; readable must deploy once",
     "area": "deploy",
-    "active": true,
+    "active": false,
     "resetAfter": true,
     "oracleStatus": "not reported",
     "forumUrl": null,
     "docRef": null,
     "articleUrl": null,
     "workaround": "None known for the generated APEXlang install.",
-    "prompt": "Needs the baseline schema mapped to two or more APEX workspaces. Regenerate the deployment as in 022, comment out every apex.changelog.xml include except the controller of the mode, commit, deploy with dist/install.sql as the installer, then deploy again. Readable mode (the control case): the first deploy runs INSTALL_<app_id> without errors, the second skips it. APEXlang mode: the generated install does not pass the workspace, so it stops with \"Multiple workspaces available, use the workspaceId or the workspace option\", and Liquibase still records the INSTALL changeset in DATABASECHANGELOG. The database is reset before and after the test.",
+    "prompt": "Needs the baseline schema mapped to two or more APEX workspaces. Regenerate the deployment as in 022, comment out every apex.changelog.xml include except the controller of the mode, commit, deploy with dist/install.sql as the installer, then deploy again. Readable mode (the control case): the first deploy runs INSTALL_<app_id> without errors, the second skips it. APEXlang mode: the generated install does not pass the workspace, so it stops with \"Multiple workspaces available, use the workspaceId or the workspace option\", and Liquibase still records the INSTALL changeset in DATABASECHANGELOG. The database is reset before and after the test. Retired 2026-12-04 after the apex26.2 runs of 26.3.0-26.3.2: it mixed two bugs, now tested apart by 025 (a failed apex import is recorded as run) and 026 (the application must deploy into its workspace).",
     "successCriteria": "The first deploy runs the APEX changeset of the controller without errors (with an error, the changeset must not be recorded as run), and a second deploy with nothing changed does not run it again.",
     "script": "issues/023/test.sh",
     "modes": {
@@ -499,6 +499,53 @@
         "introducedIn": "26.2.2",
         "fixedIn": null,
         "testFrom": "26.1.2"
+      }
+    }
+  },
+  {
+    "id": "025",
+    "kind": "bug",
+    "severity": "P0",
+    "title": "A changeset whose apex import fails is recorded as run, and Liquibase reports \"Update has been successful\"",
+    "area": "deploy",
+    "active": true,
+    "resetBefore": true,
+    "resetAfter": true,
+    "introducedIn": null,
+    "fixedIn": null,
+    "oracleStatus": "not reported",
+    "forumUrl": null,
+    "docRef": null,
+    "articleUrl": null,
+    "workaround": "None in the deployment itself: read the deploy output for apex import errors, and check the application exists afterwards.",
+    "prompt": "Independent of the APEX mode, the application and the workspaces. On a branch from the baseline, project stage add-custom -file-name reg_025_apex_import.sql -changelog MAIN, append `apex import -input reg_025_does_not_exist -ws <workspace>` to the custom file, commit, and deploy with dist/install.sql as the installer (cd dist, @install, cd ..). SQLcl 26.3.2 prints \"Could not find file or directory with inputPath\", then \"Update has been successful\", and DATABASECHANGELOG records the changeset as run. The database is reset before and after the test.",
+    "successCriteria": "The failed apex import fails the deployment: DATABASECHANGELOG has no row for the custom changeset, and a second deploy runs it again.",
+    "script": "issues/025/test.sh"
+  },
+  {
+    "id": "026",
+    "kind": "bug",
+    "severity": "P0",
+    "title": "With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace)",
+    "area": "deploy",
+    "active": true,
+    "resetBefore": true,
+    "resetAfter": true,
+    "oracleStatus": "not reported",
+    "forumUrl": null,
+    "docRef": null,
+    "articleUrl": null,
+    "workaround": "Set apex.<key>.workspace=<workspace> in the properties file the deploy reads (dist/env/test.properties for dist/install.sql); <key> is the alias in APEXlang mode, the application id in readable mode.",
+    "prompt": "Needs the baseline schema mapped to two or more APEX workspaces. The baseline's dist/env/test.properties sets apex.106.workspace (its own custom changesets use it, so it stays): readable mode reads that key, APEXlang mode reads apex.<alias>.workspace, which nothing sets. Regenerate the deployment as in 022 (remove the f<app_id> source and dist folders, project export, project stage), comment out every apex.changelog.xml include except the controller of the mode, commit. Remove the application (apex_instance_admin.remove_application) and its INSTALL row from DATABASECHANGELOG, so the target has never had it, then deploy with dist/install.sql as the installer. Black box: judge only by apex_applications. Readable: the application comes back in its workspace. APEXlang: <alias>.xml passes no workspace, the import stops with \"Multiple workspaces available\" and the application is missing. The workaround check sets apex.<alias>.workspace, removes the application again and deploys again. The database is reset before and after the test.",
+    "successCriteria": "After the deploy, the application exists in the workspace it was exported from.",
+    "script": "issues/026/test.sh",
+    "modes": {
+      "readable": {
+        "fixedIn": "26.1.2"
+      },
+      "apexlang": {
+        "introducedIn": "26.2.2",
+        "fixedIn": null
       }
     }
   }

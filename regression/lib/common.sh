@@ -363,6 +363,19 @@ project_stage() {
   grep -q 'Stage processing completed' "$1" && ! grep -q 'ERROR' "$1"
 }
 
+# project_deploy <log>: deploy the project the documented way, dist/install.sql run by the installer
+# (cd dist; @install; cd ..). Only for tests whose subject is the deployment (area deploy, reset
+# before and after). SQLcl and Liquibase may report success after a failure: decide from the database.
+project_deploy() {
+  printf 'cd dist\n@install\ncd ..\n' | sqlcl_script "$1" || true
+}
+
+# deploy_problem <log>: first error-like line of a deploy log, empty when there is none
+deploy_problem() {
+  sed 's/\x1b\[[0-9;]*m//g' "$1" | tr -d '\r' \
+    | grep -m1 -E 'Multiple workspaces available|Could not find|ERROR|Error|ORA-|Failed to' | cut -c1-200 || true
+}
+
 # first_error <log>: first ERROR / Error / ORA- line of a log with the two lines after it
 # (SQLcl puts the reason there, after "An error has occurred processing your request:"), for comments
 first_error() {
