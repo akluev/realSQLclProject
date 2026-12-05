@@ -6,9 +6,9 @@
 # run: test 025).
 #   readable  f<id>/f<id>.xml records the workspace at stage time.
 #   apexlang  <alias>/<alias>.xml passes no workspace unless apex.<alias>.workspace is set.
-# The baseline's dist/env/test.properties sets apex.106.workspace (its own custom changesets use it),
-# which readable mode reads; the comment says so. Workaround check: apex.<key>.workspace=<workspace>
-# in that file, which dist/install.sql reads.
+# apex.<key>.workspace is the workaround, so the baseline's dist/env/test.properties must not set it
+# for the controller (its own setup scripts use test_workspace). Workaround check: the test sets it
+# there, which dist/install.sql reads, and deploys again.
 # Deploys into the database: run.sh resets before and after this test.
 source "$(dirname "$0")/../../lib/common.sh"
 
@@ -34,11 +34,8 @@ awk -v c="$controller" '/^[[:space:]]*<include / && index($0, "\"" c "\"") == 0 
   "$changelog" >"$changelog.tmp" && mv "$changelog.tmp" "$changelog"
 commit_all "Deploy only $controller" || true
 key=$(grep -o -m1 '\${apex\.[^.}]*\.workspace}' "$TEST_REPO/dist/releases/apex/$controller" | sed 's/^\${apex\.//; s/\.workspace}$//')
-# The baseline's own custom changesets use apex.106.workspace, so test.properties keeps it (removing
-# it changes their checksums). Readable mode reads that key: there the deploy has the property set.
-preset=
 [[ -n $key ]] && grep -qiE "^[[:space:]]*apex\.$key\.workspace[[:space:]]*=" "$props" \
-  && preset=" (apex.$key.workspace set by the baseline's test.properties)"
+  && error "dist/env/test.properties sets apex.$key.workspace: the deploy would get the workaround"
 
 # app_workspace: workspace application APEX_APP_ID is installed in, empty when it is not installed
 app_workspace() {
@@ -59,11 +56,11 @@ remove_app() {
 remove_app 1
 project_deploy "$work/deploy-1.log"
 installed=$(app_workspace)
-[[ $installed == "$workspace" ]] && pass "deployed through $controller into $workspace ($workspaces workspaces for $schema)$preset"
+[[ $installed == "$workspace" ]] && pass "deployed through $controller into $workspace ($workspaces workspaces for $schema)"
 
 problem=$(deploy_problem "$work/deploy-1.log")
 if [[ -z $installed ]]; then
-  verdict="application $APEX_APP_ID not installed by $controller ($workspaces workspaces for $schema)$preset${problem:+: $problem}"
+  verdict="application $APEX_APP_ID not installed by $controller ($workspaces workspaces for $schema)${problem:+: $problem}"
 else
   verdict="$controller installed application $APEX_APP_ID into workspace $installed, not $workspace"
 fi

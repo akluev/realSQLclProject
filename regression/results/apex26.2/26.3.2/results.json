@@ -8,12 +8,12 @@
     "ords": "26.3.1",
     "db": "23.26.1.0.0"
   },
-  "date": "2026-12-04 22:09",
+  "date": "2026-12-04 22:40",
   "priorVersion": "26.3.1",
-  "runSeconds": 386,
+  "runSeconds": 653,
   "partialRun": true,
-  "baseline": "baseline-apex26.2 (281e8c4)",
-  "testBranch": "regression-apex26.2-26.3.2-20261204-220259*",
+  "baseline": "baseline-apex26.2 (5112cde)",
+  "testBranch": "regression-apex26.2-26.3.2-20261204-222922*",
   "results": [
     {
       "id": "001",
@@ -524,8 +524,8 @@
       "outcome": "NEW ISSUE",
       "comment": "apex import failed (Could not find file or directory with inputPath: C:\\repo\\tests\\sqlcl-regression-demo\\dist\\reg_025_does_not_exist), yet Liquibase reported 'Update has been successful' and DATABASECHANGELOG records the changeset as run",
       "workaround": "",
-      "seconds": 35,
-      "date": "2026-12-04 21:55"
+      "seconds": 165,
+      "date": "2026-12-04 22:40"
     },
     {
       "id": "026",
@@ -540,8 +540,8 @@
       "outcome": "NEW ISSUE",
       "comment": "application 106 not installed by demo1/demo1.xml (2 workspaces for DEMO1): Multiple workspaces available, use the workspaceId or the workspace option.",
       "workaround": "works: apex.demo1.workspace=DEMO1 in dist/env/test.properties",
-      "seconds": 151,
-      "date": "2026-12-04 22:09"
+      "seconds": 215,
+      "date": "2026-12-04 22:40"
     },
     {
       "id": "026",
@@ -554,10 +554,10 @@
       "prior": "",
       "result": "PASS",
       "outcome": "OK",
-      "comment": "deployed through f106/f106.xml into DEMO1 (2 workspaces for DEMO1) (apex.106.workspace set by the baseline's test.properties)",
+      "comment": "deployed through f106/f106.xml into DEMO1 (2 workspaces for DEMO1)",
       "workaround": "",
-      "seconds": 89,
-      "date": "2026-12-04 22:09"
+      "seconds": 94,
+      "date": "2026-12-04 22:40"
     }
   ]
 }
