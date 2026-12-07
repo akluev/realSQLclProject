@@ -19,7 +19,7 @@ All tests at a glance: [tests.md](tests.md).
 
 ## Running it
 
-You need bash (Git Bash on Windows), git, jq, SQLcl 26.1 or later, a local database you may rebuild, and the test project: [sqlcl-regression-demo.zip](sqlcl-regression-demo.zip), a SQLcl Project repository with schema DEMO1, an APEX application and an ORDS module (one commit on `main`, tagged `baseline`; its README explains the two saved connections it needs). Unpack it outside any other git repository.
+You need bash (Git Bash on Windows), git, jq, SQLcl 26.1 or later, a local database you may rebuild, and the test project: [sqlcl-regression-demo.zip](sqlcl-regression-demo.zip), a SQLcl Project repository with schema DEMO1, an APEX application and an ORDS module (one branch and baseline tag per configuration: `main`/`baseline`, `apex26.2`/`baseline-apex26.2`; its README explains the two saved connections it needs). Unpack it outside any other git repository.
 
 ```shell
 unzip regression/sqlcl-regression-demo.zip -d /c/repo/tests   # creates sqlcl-regression-demo/
