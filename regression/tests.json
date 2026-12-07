@@ -125,7 +125,7 @@
     "forumUrl": "https://forums.oracle.com/ords/apexds/post/bug-sqlcl-26-2-2-project-export-apexlang-structure-is-incon-9777",
     "docRef": "docs/10.1-sqlcl_project_bugs.md#new-sqlcl-262-bugs",
     "articleUrl": "https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#a-hybrid-source-layout-replaces-the-documented-structure",
-    "workaround": "Do not let `project export` write the application: remove the APEX export type from the project configuration, and export with the `prj_exp_app` alias (`apex export -exptype APEXLANG`), which writes f<app_id>/<app-alias>/.",
+    "workaround": "Do not let `project export` write the APEXlang source: remove `APEXLANG` from `apex.exptype` in the project configuration (leave `APPLICATION_SOURCE`), and export with the `prj_exp_app` alias (`apex export -exptype APEXLANG`), which writes f<app_id>/<app-alias>/.",
     "prompt": "Export the application into an empty apex_apps folder and find application.apx. The documented location is f<app_id>/<app-alias>/ (alias in lower case), beside f<app_id>.sql. Readable mode: SQLcl 26.1 writes it there; 26.2.2 flattens it into f<app_id>/. APEXlang mode: 26.2.2 writes it to apex_apps/<app-alias>/.",
     "successCriteria": "application.apx is in src/database/<schema>/apex_apps/f<app_id>/<app-alias>/.",
     "script": "issues/006/test.sh",
