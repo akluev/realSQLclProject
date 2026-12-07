@@ -158,14 +158,7 @@
     "prompt": "The baseline filters hold the workaround between `--TEST-007 BEGIN` and `--TEST-007 END`. Restore src, export with `project export -o APEX.<app_id>` and list src files changed outside the application folder: with the workaround there should be none. Then remove the block, restore src, export again and list them again: that second list decides the result. Seen with any -o export in SQLcl 26.2.2 (e.g. -o <package> also exported 14 users), not only APEX applications.",
     "successCriteria": "Without the TEST-007 filters, nothing outside src/database/<schema>/apex_apps/ changes.",
     "script": "issues/007/test.sh",
-    "modes": {
-      "readable": {
-        "introducedIn": "26.2"
-      },
-      "apexlang": {
-        "introducedIn": "26.2"
-      }
-    }
+    "introducedIn": "26.2"
   },
   {
     "id": "008",
