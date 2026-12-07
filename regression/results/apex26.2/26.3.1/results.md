@@ -2,15 +2,15 @@
 
 - SQLcl: Release 26.3.1.0 Production Build: 26.3.1.301.1413
 - Configuration: `apex26.2` (APEX 26.2, ORDS 26.3, Oracle AI Database 23.26 Free); tested on APEX 26.2.1, ORDS 26.3.1, database 23.26.1.0.0
-- Last run: 2026-12-04 20:23, 35:13; test time of all rows: 24:29
+- Last run: 2026-12-07 12:33, 7:17 (selected tests only); test time of all rows: 28:55
 - Prior version: 26.3.0
-- Baseline: `baseline-apex26.2 (281e8c4)`, test branch `regression-apex26.2-26.3.1-20261204-194806*`
+- Baseline: `baseline-apex26.2 (5112cde)`, test branch `regression-apex26.2-26.3.1-20261207-122618*`
 
 ## Summary
 
 | Passed | Failed | New issues | Regressions | Still failing | Fixed | Errors | N/A | Workaround works | Workaround does not work |
 |---|---|---|---|---|---|---|---|---|---|
-| 18 | 13 | 0 | 0 | 13 | 4 | 0 | 0 | 2 | 2 |
+| 19 | 15 | 0 | 0 | 15 | 4 | 0 | 0 | 3 | 2 |
 
 - Prior: result of the same test (and mode) in the prior SQLcl version of this configuration; empty when it was not run there
 - Outcome: OK (passed), NEW ISSUE (failed, no prior result), REGRESSION (passed in the prior version), STILL FAILING (failed there too), FIXED (failed there, passes now)
@@ -51,3 +51,6 @@
 | 023 | apexlang | P0 | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once | FAIL | FAIL | **STILL FAILING** | – | deploy of demo1/demo1.xml failed (2 workspaces for DEMO1): Multiple workspaces available, use the workspaceId or the workspace option.; yet DATABASECHANGELOG records the changeset as run | 1:11 | 2026-12-04 20:23 |
 | 023 | readable | P0 | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once | FAIL | PASS | **FIXED** | – | deployed through f106/f106.xml (2 workspaces for DEMO1); a second deploy skipped it | 1:19 | 2026-12-04 20:23 |
 | 024 | readable | P1 | stage | [project stage regenerates f&lt;app_id>.sql but not the sqlcl_checksum in f&lt;app_id>.xml, so a changed APEX application is not redeployed](https://forums.oracle.com/ords/apexds/post/sqlcl-26-3-projects-not-updating-the-apex-xml-sqlcl-checksu-8305) | FAIL | FAIL | **STILL FAILING** | – | f106.sql changed (snapshot hash f6b26d994801911904d087ad5190093e293e6964 -> f1b09157994afb16e5399c7d14bffec4e8c0c069) but f106.xml sqlcl_checksum stayed 3bcc08547203961cf11baa0d7746636d32ac74ca: Liquibase would not redeploy the application | 2:08 | 2026-12-04 20:23 |
+| 025 | – | P0 | deploy | A changeset whose apex import fails is recorded as run, and Liquibase reports "Update has been successful" | FAIL | FAIL | **STILL FAILING** | – | apex import failed (Could not find file or directory with inputPath: C:\repo\tests\sqlcl-regression-demo\dist\reg_025_does_not_exist), yet Liquibase reported 'Update has been successful' and DATABASECHANGELOG records the changeset as run | 0:34 | 2026-12-07 12:33 |
+| 026 | apexlang | P0 | deploy | With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace) | FAIL | FAIL | **STILL FAILING** | works: apex.demo1.workspace=DEMO1 in dist/env/test.properties | application 106 not installed by demo1/demo1.xml (2 workspaces for DEMO1): Multiple workspaces available, use the workspaceId or the workspace option. | 2:27 | 2026-12-07 12:33 |
+| 026 | readable | P0 | deploy | With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace) | PASS | PASS | **OK** | – | deployed through f106/f106.xml into DEMO1 (2 workspaces for DEMO1) | 1:25 | 2026-12-07 12:33 |

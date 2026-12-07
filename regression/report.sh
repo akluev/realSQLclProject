@@ -73,6 +73,8 @@ def variants: if .modes then . as $t | .modes | to_entries | sort_by(.key)[] | $
   "**Errors** (test could not decide; check the logs):", "", items("ERROR")[], "",
   "## Open issues in SQLcl \($latest), by severity",
   "",
+  "Severity: **P0** critical or blocker (the most severe), **P1** high, **P2** medium, **P3** low (the least severe). Most severe first.",
+  "",
   "| Severity | ID | Mode | Area | Issue | Since | Workaround | Workaround tested |",
   "|---|---|---|---|---|---|---|---|",
   ([$t[] | select(current and $L[key].result == "FAIL")] | sort_by(.severity | sevrank)[]

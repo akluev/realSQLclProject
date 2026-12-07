@@ -1,10 +1,12 @@
 # SQLcl Regression Tests
 
-Generated 2026-12-04 from [tests.json](tests.json); do not edit by hand, run `regression/catalog.sh`.
+Generated 2026-12-07 from [tests.json](tests.json); do not edit by hand, run `regression/catalog.sh`.
 
 Each test checks one SQLcl Project issue. **Introduced** / **Fixed** are the SQLcl versions where the issue appeared and was fixed; a fixed issue keeps being tested to catch regressions. Which versions each test failed on, per configuration (the APEX, ORDS and database versions tested against), is in the [results](results/README.md). Inactive tests are not run.
 
 **Mode** is the APEX export mode: tests that depend on it run once per mode, with their own versions. `readable`: apex.apexlang not set (the baseline); `apexlang`: apex.apexlang=true (SQLcl 26.2 and later); `–`: does not depend on it.
+
+Severity: **P0** critical or blocker (the most severe), **P1** high, **P2** medium, **P3** low (the least severe).
 
 | ID | Mode | Severity | Kind | Area | Issue | Introduced | Fixed | Active |
 |---|---|---|---|---|---|---|---|---|
@@ -40,7 +42,7 @@ Each test checks one SQLcl Project issue. **Introduced** / **Fixed** are the SQL
 | [022](#t022) | readable | P1 | bug | stage | After the application deployment is regenerated from scratch, project stage writes more than the controller of the APEX mode (APEXlang: legacy f&lt;app_id> entries come back) | – | 26.1.2 | yes |
 | [023](#t023) | apexlang | P0 | bug | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once | 26.2.2 | – | no |
 | [023](#t023) | readable | P0 | bug | deploy | APEX deployment with the schema in two workspaces: APEXlang fails ("Multiple workspaces available") and records the failed changeset as run; readable must deploy once | – | 26.1.2 | no |
-| [024](#t024) | readable | P1 | bug | stage | project stage regenerates f&lt;app_id>.sql but not the sqlcl_checksum in f&lt;app_id>.xml, so a changed APEX application is not redeployed | 26.2.2 | – | yes |
+| [024](#t024) | readable | P1 | bug | stage | project stage regenerates f&lt;app_id>.sql but not the sqlcl_checksum in f&lt;app_id>.xml, so a changed APEX application is not redeployed | 26.2.2 | 26.3.2 | yes |
 | [025](#t025) | – | P0 | bug | deploy | A changeset whose apex import fails is recorded as run, and Liquibase reports "Update has been successful" | – | – | yes |
 | [026](#t026) | apexlang | P0 | bug | deploy | With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace) | 26.2.2 | – | yes |
 | [026](#t026) | readable | P0 | bug | deploy | With the schema in two or more workspaces, deploying the application into a database without it must install it into its workspace (APEXlang: the generated install passes no workspace) | – | 26.1.2 | yes |
@@ -342,7 +344,7 @@ P0 bug, area `deploy`; **inactive**.
 
 P1 bug, area `stage`.
 
-- **readable mode:** Introduced: 26.2.2; fixed: –; tested from 26.1.2
+- **readable mode:** Introduced: 26.2.2; fixed: 26.3.2; tested from 26.1.2
 - **Oracle status:** reported on the forum by other users (Oct 2026); confirmed by Oracle and fixed for the next release (thatJeffSmith-Oracle, Nov 2026)
 - **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-26-3-projects-not-updating-the-apex-xml-sqlcl-checksu-8305), [Documentation](../docs/18.-APEX-26.2-and-SQLcl-26.3-Upgrade-Notes.md#21-apex-changeset-checksum-is-not-updated)
 - **Workaround:** Delete dist/releases/apex/f*, run `project stage`, then copy the sqlcl_snapshot hash at the end of each f<app_id>.sql into the sqlcl_checksum line of f<app_id>.xml (scripts/bash/fix-apex-checksums.sh; alias prj_apex_stage). Fixing the line without deleting the folders first makes the next stage refuse the XML as edited.

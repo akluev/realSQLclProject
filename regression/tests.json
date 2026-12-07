@@ -497,7 +497,7 @@
     "modes": {
       "readable": {
         "introducedIn": "26.2.2",
-        "fixedIn": null,
+        "fixedIn": "26.3.2",
         "testFrom": "26.1.2"
       }
     }

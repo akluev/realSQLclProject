@@ -25,6 +25,8 @@ sort_by(.id) as $t
   "",
   "**Mode** is the APEX export mode: tests that depend on it run once per mode, with their own versions. `readable`: apex.apexlang not set (the baseline); `apexlang`: apex.apexlang=true (SQLcl 26.2 and later); `–`: does not depend on it.",
   "",
+  "Severity: **P0** critical or blocker (the most severe), **P1** high, **P2** medium, **P3** low (the least severe).",
+  "",
   "| ID | Mode | Severity | Kind | Area | Issue | Introduced | Fixed | Active |",
   "|---|---|---|---|---|---|---|---|---|",
   ($t[] | variants
