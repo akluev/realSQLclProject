@@ -146,7 +146,7 @@
   {
     "id": "007",
     "kind": "bug",
-    "severity": "P1",
+    "severity": "P2",
     "title": "project export -o APEX.<id> exports users and data that were not requested",
     "area": "export",
     "active": true,
