@@ -140,10 +140,11 @@
       "url": "https://forums.oracle.com/ords/apexds/post/cannot-run-sql-project-command-via-sqlcl-mcp-configuration-1214",
       "title": "Cannot Run SQL Project Command via SQLcl MCP ; Configuration files not found",
       "started": "2026-02-19",
-      "comments": 9,
-      "category": "confirmed-bug",
+      "comments": 10,
+      "category": "fixed",
       "oracle": { "by": "heraoui-Oracle", "date": "2026-02-21", "quote": "I'll put this issue in my list for the next week. I'll keep you updated once it's fixed.", "bug": null },
-      "doc": null
+      "note": "Fixed in SQLcl 26.1.2; fix verified by the author (Dec 8 2026).",
+      "doc": "10.1"
     },
     {
       "id": "3997",
@@ -173,7 +174,8 @@
       "comments": 4,
       "category": "fixed",
       "oracle": { "by": "danmcghan-Oracle", "date": "2026-01-08", "quote": "This bug should be addressed in the 25.4.0 release.", "bug": null },
-      "doc": null
+      "note": "Fixed in SQLcl 25.4.0; fix verified by the author.",
+      "doc": "10.1"
     },
     {
       "id": "1668",

@@ -1,6 +1,6 @@
 # SQLcl Regression Tests
 
-Generated 2026-12-07 from [tests.json](tests.json); do not edit by hand, run `regression/catalog.sh`.
+Generated 2026-12-08 from [tests.json](tests.json); do not edit by hand, run `regression/catalog.sh`.
 
 Each test checks one SQLcl Project issue. **Introduced** / **Fixed** are the SQLcl versions where the issue appeared and was fixed; a fixed issue keeps being tested to catch regressions. Which versions each test failed on, per configuration (the APEX, ORDS and database versions tested against), is in the [results](results/README.md). Inactive tests are not run.
 
@@ -54,7 +54,7 @@ P2 bug, area `export`.
 - **apexlang mode:** Introduced: 26.1.2; fixed: 26.3.1
 - **readable mode:** Introduced: 26.1.2; fixed: –
 - **Oracle status:** not confirmed
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-export-lowercases-apexlang-file-and-folder-na-5571), [Documentation](../docs/10.1-sqlcl_project_bugs.md#new-sqlcl-2612--apexlang-bugs)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-export-lowercases-apexlang-file-and-folder-na-5571), [Documentation](../docs/10.1-sqlcl_project_bugs.md#22-project-export-lowercases-apexlang-file-and-folder-names)
 - **Workaround:** Run `apex export -applicationid <id> -exptype APEXLANG -dir src/database/<schema>/apex_apps/f<id> -f` after `project export`.
 - **How it is tested:** Remove the exported application folder, run `project export -o APEX.<app_id>` in the test repo, and compare every mixed-case file or folder name of the baseline export with the exported names.
 - **Passes when:** Every mixed-case name in the baseline export (for example static-files/img/mixedCaseImageName.webp) is exported with the same case.
@@ -68,7 +68,7 @@ P0 bug, area `export`.
 - **apexlang mode:** Introduced: 26.2.2; fixed: 26.3.1. Oracle status: fixed in 26.3.1 (not reported; the readable-mode fix of 26.2.2 did not cover APEXlang mode)
 - **readable mode:** Introduced: 26.1.2; fixed: 26.2.2
 - **Oracle status:** fixed (thatJeffSmith-Oracle, Neil Fernandez-Oracle)
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-corrupts-apex-static-files-during-export-apexlang-7800), [Documentation](../docs/16.-APEX-26.1-and-SQLcl-26.1-Upgrade-Guide.md#33-binary-file-corruption-during-apexlang-export)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-corrupts-apex-static-files-during-export-apexlang-7800), [Documentation](../docs/10.1-sqlcl_project_bugs.md#17-project-export-corrupts-binary-apex-static-files)
 - **Workaround:** Run `apex export -applicationid <id> -exptype APEXLANG -dir src/database/<schema>/apex_apps/f<id> -f` after `project export`; it rewrites the binary files correctly.
 - **How it is tested:** Remove the exported application folder, run `project export -o APEX.<app_id>` in the test repo, and compare each binary file of the baseline export (static-files icons and images) byte for byte with the exported file.
 - **Passes when:** Every binary file is byte-identical to the baseline (same SHA-1).
@@ -82,7 +82,7 @@ P2 bug, area `export`.
 - **apexlang mode:** Introduced: –; fixed: –
 - **readable mode:** Introduced: –; fixed: –
 - **Oracle status:** not reported
-- **Sources:** [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#the-old-export-defects-remain), [Documentation](../docs/10.2.-sqlcl_project_enhancements.md#24-apex-application-export-should-delete-the-application-directory-before-export)
+- **Sources:** [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#the-old-export-defects-remain), [Documentation](../docs/10.1-sqlcl_project_bugs.md#33-project-export-keeps-files-of-apex-components-deleted-in-apex)
 - **Workaround:** Delete src/database/<schema>/apex_apps/f<id> before `project export`, or run `apex export -applicationid <id> -exptype APEXLANG -dir src/database/<schema>/apex_apps/f<id> -f` after it.
 - **How it is tested:** On an isolated branch: export the application into an empty apex_apps folder (this version's layout) and commit it, remove page APEX_SPARE_PAGE from the installed application (apex import of a copy without it), run `project export -o APEX.<app_id>` again over the committed folder, and check the page file is gone. The commit is needed because in APEXlang mode project export refuses to overwrite uncommitted changes (021). Only when the file is left behind, and in readable mode, the workaround `apex export -f` is checked and reported in the Workaround column. Re-import the baseline application afterwards.
 - **Passes when:** After project export, the export folder contains no file for page 100 (p00100-*.apx).
@@ -95,7 +95,7 @@ P2 bug, area `export`.
 
 - **Versions:** Introduced: –; fixed: 26.3.0
 - **Oracle status:** confirmed and filed (Oussama Assouar-Oracle, Aug 27 2026)
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-synonyms-are-not-exported-with-o-switch-0194), [Documentation](../docs/10.1-sqlcl_project_bugs.md#18--o-option-of-project-export-does-not-export-synonyms)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-synonyms-are-not-exported-with-o-switch-0194), [Documentation](../docs/10.1-sqlcl_project_bugs.md#8--o-option-of-project-export-does-not-export-synonyms)
 - **Workaround:** Export the synonym together with its table (`project export -o <table>`) or run a full `project export`.
 - **How it is tested:** Create table REG_004_T and synonym REG_004_SYN for it in the project schema, run `project export -o REG_004_SYN`, and look for synonyms/reg_004_syn.sql. If it is missing, run `project export -o REG_004_T` as a control: the synonym is exported along with its table, which proves it is exportable. Drop both objects and restore src afterwards.
 - **Passes when:** `project export -o REG_004_SYN` writes src/database/<schema>/synonyms/reg_004_syn.sql.
@@ -109,7 +109,7 @@ P1 bug, area `export`.
 - **apexlang mode:** Introduced: 26.1.2; fixed: 26.3.1
 - **readable mode:** Introduced: 26.1.2; fixed: –
 - **Oracle status:** not reported separately (consequence of the lowercasing bug, 001)
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-export-lowercases-apexlang-file-and-folder-na-5571), [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#the-old-export-defects-remain)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-export-lowercases-apexlang-file-and-folder-na-5571), [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#the-old-export-defects-remain), [Documentation](../docs/10.1-sqlcl_project_bugs.md#22-project-export-lowercases-apexlang-file-and-folder-names)
 - **Workaround:** Run `apex export -applicationid <id> -exptype APEXLANG -dir src/database/<schema>/apex_apps/f<id> -f` after `project export`.
 - **How it is tested:** Export the application with `project export -o APEX.<app_id>` into an empty apex_apps folder and run `apex validate -input <folder with application.apx>`. The lowercased static file name no longer matches the reference in static-files.apx, so APEXlang compilation reports REFERENCE_NOT_FOUND.
 - **Passes when:** `apex validate` on the exported APEXlang folder prints `Validation successful`.
@@ -123,7 +123,7 @@ P1 bug, area `export`.
 - **apexlang mode:** Introduced: 26.2.2; fixed: –. Oracle status: intended by Oracle (Neil Fernandez-Oracle, Sep 2026), but contradicts the documentation. Workaround: None; do not enable apex.apexlang.
 - **readable mode:** Introduced: 26.2.2; fixed: –; tested from 26.1.2
 - **Oracle status:** confirmed regression (skutz-Oracle, Neil Fernandez-Oracle, Sep 2026)
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/bug-sqlcl-26-2-2-project-export-apexlang-structure-is-incon-9777), [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#a-hybrid-source-layout-replaces-the-documented-structure), [Oracle documentation](https://docs.oracle.com/en/database/oracle/sql-developer-command-line/26.3/sqcug/apexlang-project-structure-apexlang.html#GUID-101A04E5-6154-4BD9-8DDE-8E9CBF4882DF), [Documentation](../docs/10.1-sqlcl_project_bugs.md#new-sqlcl-262-bugs), [Article (apexlang mode)](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#a-useful-deployment-option-also-reorganises-the-source)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/bug-sqlcl-26-2-2-project-export-apexlang-structure-is-incon-9777), [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#a-hybrid-source-layout-replaces-the-documented-structure), [Oracle documentation](https://docs.oracle.com/en/database/oracle/sql-developer-command-line/26.3/sqcug/apexlang-project-structure-apexlang.html#GUID-101A04E5-6154-4BD9-8DDE-8E9CBF4882DF), [Documentation](../docs/10.1-sqlcl_project_bugs.md#24-project-export-does-not-use-the-documented-apexlang-folder-layout), [Article (apexlang mode)](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#a-useful-deployment-option-also-reorganises-the-source)
 - **Workaround:** Do not let `project export` write the APEXlang source: remove `APEXLANG` from `apex.exptype` in the project configuration (leave `APPLICATION_SOURCE`), and export with the `prj_exp_app` alias (`apex export -exptype APEXLANG`), which writes f<app_id>/<app-alias>/.
 - **How it is tested:** Export the application into an empty apex_apps folder and find application.apx. The documented location is f<app_id>/<app-alias>/ (alias in lower case), beside f<app_id>.sql. Readable mode: SQLcl 26.1 writes it there; 26.2.2 flattens it into f<app_id>/. APEXlang mode: 26.2.2 writes it to apex_apps/<app-alias>/.
 - **Passes when:** application.apx is in src/database/<schema>/apex_apps/f<app_id>/<app-alias>/.
@@ -136,7 +136,7 @@ P2 bug, area `export`.
 
 - **Versions:** Introduced: 26.2; fixed: –
 - **Oracle status:** reported
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/apex-app-project-export-is-exporting-application-dml-data-a-4157), [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#unexpected-exports-and-undiscoverable-configuration), [Documentation](../docs/10.1-sqlcl_project_bugs.md#new-sqlcl-262-bugs)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/apex-app-project-export-is-exporting-application-dml-data-a-4157), [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#unexpected-exports-and-undiscoverable-configuration), [Documentation](../docs/10.1-sqlcl_project_bugs.md#23-project-export-exports-table-dml-and-users-that-were-not-requested)
 - **Workaround:** Add `export_type != 'TABLES_DML'` and `export_type != 'ALL_USERS'` to .dbtools/filters/project.filters (the test project keeps them between --TEST-007 BEGIN and --TEST-007 END).
 - **How it is tested:** The baseline filters hold the workaround between `--TEST-007 BEGIN` and `--TEST-007 END`. Restore src, export with `project export -o APEX.<app_id>` and list src files changed outside the application folder: with the workaround there should be none. Then remove the block, restore src, export again and list them again: that second list decides the result. Seen with any -o export in SQLcl 26.2.2 (e.g. -o <package> also exported 14 users), not only APEX applications.
 - **Passes when:** Without the TEST-007 filters, nothing outside src/database/<schema>/apex_apps/ changes.
@@ -149,7 +149,7 @@ P2 bug, area `stage`.
 
 - **readable mode:** Introduced: 26.2.2; fixed: –
 - **Oracle status:** not reported
-- **Sources:** [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#staging-changes-the-controller-and-removes-deployment-properties)
+- **Sources:** [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#staging-changes-the-controller-and-removes-deployment-properties), [Documentation](../docs/10.1-sqlcl_project_bugs.md#25-project-stage-refuses-the-apex-controller-generated-by-an-earlier-sqlcl-version)
 - **Workaround:** Delete dist/releases/apex/f<id>/f<id>.xml before `project stage`.
 - **How it is tested:** On a branch from the baseline (staged by SQLcl 26.1), delete a page in APEX, export the application, commit, and run `project stage`. Stage must regenerate dist/releases/apex/f<app_id>/f<app_id>.xml instead of stopping with "has been edited and stage will not overwrite it automatically".
 - **Passes when:** `project stage` prints `Stage processing completed`.
@@ -162,7 +162,7 @@ P1 bug, area `stage`.
 
 - **apexlang mode:** Introduced: 26.2.2; fixed: –
 - **Oracle status:** not reported
-- **Sources:** [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#apexlang-mode-export-and-stage-deep-dive)
+- **Sources:** [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#apexlang-mode-export-and-stage-deep-dive), [Documentation](../docs/10.1-sqlcl_project_bugs.md#26-apexlang-mode-keeps-the-legacy-sql-controller-in-apexchangelogxml)
 - **Workaround:** Remove the legacy dist/releases/apex/f<id> folder and its <include> from apex.changelog.xml by hand.
 - **How it is tested:** In APEXlang mode (the runner has set apex.apexlang=true on top of the baseline), export the application into an empty apex_apps folder, commit, run `project stage`, and read the <include> entries of dist/releases/apex/apex.changelog.xml.
 - **Passes when:** apex.changelog.xml no longer includes f<app_id>/f<app_id>.xml once the APEXlang controller is added.
@@ -175,7 +175,7 @@ P1 bug, area `export`.
 
 - **Versions:** Introduced: 26.1.2; fixed: –
 - **Oracle status:** confirmed (Oussama Assouar-Oracle, Sep 1 2026)
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-ords-export-should-use-configured-project-sch-9778), [Documentation](../docs/10.1-sqlcl_project_bugs.md#new-sqlcl-2612--apexlang-bugs)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-ords-export-should-use-configured-project-sch-9778), [Documentation](../docs/10.1-sqlcl_project_bugs.md#20-project-export-exports-ords-of-the-connected-user-instead-of-the-project-schemas)
 - **Workaround:** Export ORDS while connected as the schema itself (SCHEMA_CONN). The undocumented setting export.ords.ordsAdmin=true does not help: no code reads it in 26.1 or 26.2.
 - **How it is tested:** The baseline REST-enables the project schema with module regression.dept. Restore src, remove src/database/<schema>/ords, run `project export -debug` with the deployer connection, and look for the module in the re-exported ords folder. The debug log shows `ORA-20012: Schema not REST enabled : <deployer>` from ords_export.export_schema() called without a schema.
 - **Passes when:** src/database/<schema>/ords/ is exported again and contains the module regression.dept.
@@ -188,7 +188,7 @@ P2 bug, area `stage`.
 
 - **Versions:** Introduced: –; fixed: 26.1.2
 - **Oracle status:** bug 38688471 reopened (danmcghan-Oracle, Jan 29 2026); not reproducible in the test project with SQLcl 26.1.2, so treated as fixed
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-stage-command-always-regenerates-ords-changes-1990), [Documentation](../docs/10.1-sqlcl_project_bugs.md#16-stage-command-always-regenerates-ords-changesets-even-when-ords_schema-export-type-is-disabled)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-stage-command-always-regenerates-ords-changes-1990), [Documentation](../docs/10.1-sqlcl_project_bugs.md#6-stage-command-always-regenerates-ords-changesets-even-when-ords_schema-export-type-is-disabled)
 - **Workaround:** Discard the regenerated ORDS files before committing.
 - **How it is tested:** On a branch, connected as the schema (SCHEMA_CONN): create table REG_012_T, run a full `project export` (ORDS is re-exported unchanged), restore the application folder, commit, run `project stage`, and list dist files with ORDS in their path. Drop the table afterwards.
 - **Passes when:** project stage writes no ORDS files when ORDS did not change.
@@ -201,7 +201,7 @@ P2 bug, area `export`.
 
 - **Versions:** Introduced: –; fixed: 25.4.0
 - **Oracle status:** fixed in 25.4.0 (danmcghan-Oracle, Jan 8 2026)
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-extra-semicolon-added-by-project-export-when-1644)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-extra-semicolon-added-by-project-export-when-1644), [Documentation](../docs/10.1-sqlcl_project_bugs.md#12-project-export-adds-extra-semicolon-when-view-ends-with-line-comment)
 - **Workaround:** Edit the exported view file and remove the semicolon from the comment line.
 - **How it is tested:** Create view REG_013_V whose query ends with a line comment (`from dept -- reg_013 trailing line comment`), run `project export -o REG_013_V`, and read the comment line in the exported file. SQLcl 25.3.2 wrote `-- reg_013 trailing line comment;` followed by a separate `;`. Drop the view afterwards.
 - **Passes when:** The exported comment line does not end with a semicolon; the statement terminator is on its own line.
@@ -214,7 +214,7 @@ P1 bug, area `export`; **inactive**.
 
 - **Versions:** Introduced: 26.2.2; fixed: –; tested from 26.1.2
 - **Oracle status:** intended by Oracle (Neil Fernandez-Oracle, Sep 2026), but contradicts the documentation
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/bug-sqlcl-26-2-2-project-export-apexlang-structure-is-incon-9777), [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#a-useful-deployment-option-also-reorganises-the-source), [Oracle documentation](https://docs.oracle.com/en/database/oracle/sql-developer-command-line/26.3/sqcug/apexlang-project-structure-apexlang.html#GUID-101A04E5-6154-4BD9-8DDE-8E9CBF4882DF)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/bug-sqlcl-26-2-2-project-export-apexlang-structure-is-incon-9777), [Article](https://alexonapex.com/blog/2026/09/11/sqlcl-project-26-2-2-two-apexlang-directory-structures-one-migration-blocker/#a-useful-deployment-option-also-reorganises-the-source), [Oracle documentation](https://docs.oracle.com/en/database/oracle/sql-developer-command-line/26.3/sqcug/apexlang-project-structure-apexlang.html#GUID-101A04E5-6154-4BD9-8DDE-8E9CBF4882DF), [Documentation](../docs/10.1-sqlcl_project_bugs.md#24-project-export-does-not-use-the-documented-apexlang-folder-layout)
 - **Workaround:** None; do not enable apex.apexlang.
 - **How it is tested:** Merged into 006, which now runs in both modes (006 in APEXlang mode is this test). Kept so the number is not reused. Run `project config set -name apex.apexlang -value true` (SQLcl 26.1 has no such setting; the export must then simply be unchanged), export the application into an empty apex_apps folder and find application.apx. Restore project.config.json afterwards.
 - **Passes when:** application.apx is in src/database/<schema>/apex_apps/f<app_id>/<app-alias>/.
@@ -228,7 +228,7 @@ P1 bug, area `stage`.
 - **apexlang mode:** Introduced: –; fixed: 26.2
 - **readable mode:** Introduced: –; fixed: 26.2
 - **Oracle status:** fix verified in SQLcl 26.2
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/export-to-apexlang-ignores-p-with-supporting-objects-and-al-9749), [Documentation](../docs/10.1-sqlcl_project_bugs.md#new-sqlcl-2612--apexlang-bugs)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/export-to-apexlang-ignores-p-with-supporting-objects-and-al-9749), [Documentation](../docs/10.1-sqlcl_project_bugs.md#16-project-stage-fails-with-hash-errors-on-apex-supporting-object-scripts)
 - **Workaround:** None in 26.1; upgrade to 26.2.
 - **How it is tested:** On a branch, add a supporting object with an upgrade script (fixture/ in the test folder) to the application through apex import, export the application, commit, and run `project stage`. SQLcl 26.1 stops with "The hash value of the file supportingobjectscript.sql is incorrect and can not be automatically adjusted (hard object)" and "Unrecoverable hash issues present". The test removes dist/releases/apex/f<id>/f<id>.xml first so that issue 008 does not interfere.
 - **Passes when:** project stage prints `Stage processing completed`.
@@ -254,7 +254,7 @@ P2 bug, area `project`.
 
 - **Versions:** Introduced: 25.4.1; fixed: 26.1
 - **Oracle status:** fixed in SQLcl 26.1
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-25-4-1-project-windows-apex-changesets-redeployed-eve-3997)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-25-4-1-project-windows-apex-changesets-redeployed-eve-3997), [Documentation](../docs/10.1-sqlcl_project_bugs.md#14-apex-changesets-redeployed-every-time-on-windows)
 - **Workaround:** Windows-only teams: update DATABASECHANGELOG.filename to the backslash form, e.g. update databasechangelog set filename = 'releases\apex\f100\f100.xml' where id = 'INSTALL_100'. No workaround for mixed Windows/macOS/Linux teams.
 - **How it is tested:** Nothing extra is deployed: the reset at the start of the run installs the baseline from dist (dist/install.sql, lb update) with the SQLcl under test. Connected as the installer, compare id, author and filename of the APEX changesets (id INSTALL%) in DATABASECHANGELOG and DATABASECHANGELOG_ACTIONS: select filename, id, author from databasechangelog where id like 'INSTALL%'; select filename, id, author, status from databasechangelog_actions where id like 'INSTALL%'. Then, from dist, run the lb update command of dist/install.sql with update replaced by status (same -def properties, so ${...} substitutions give the same checksums; e.g. `lb status -changelog-file releases/main.changelog.xml -def env/test.properties`) and look for INSTALL_ changesets listed as not deployed. On Windows with the bug, the changelog has releases/apex/f<id>/f<id>.xml and the actions releases\apex\f<id>\f<id>.xml, so Liquibase, matching on (id, author, filename), never sees the changeset as run. Only meaningful on Windows.
 - **Passes when:** Every INSTALL% row of DATABASECHANGELOG has a DATABASECHANGELOG_ACTIONS row with the same id, author and filename, and lb status lists neither f<app_id>.xml nor INSTALL_<app_id>.
@@ -267,7 +267,7 @@ P1 bug, area `stage`; **inactive**.
 
 - **Versions:** Introduced: –; fixed: –
 - **Oracle status:** not reported
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-ords-export-should-use-configured-project-sch-9778)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-project-ords-export-should-use-configured-project-sch-9778), [Documentation](../docs/10.1-sqlcl_project_bugs.md#21-staged-ords-changeset-installs-into-the-deploying-user-instead-of-the-project-schema)
 - **Workaround:** Install ORDS through ORDS_ADMIN with p_schema in a custom changeset (as the test project does), or deploy the ORDS changeset connected as the schema.
 - **How it is tested:** Inactive: the suite does not deploy. ORDS is covered by 011 (export as the installer), 012 and 019 (export and stage as the schema). The baseline keeps the schema-connection ORDS export in dist/releases/ords/ but does not install it (commented out in main.changelog.xml). As the installer, drop the ORDS definitions of the schema and the installer and run `lb update -changelog-file releases/ords/ords.changelog.xml` from dist. The changeset (author <SCHEMA>) calls ORDS.ENABLE_SCHEMA / DEFINE_MODULE, which act on the session current schema; check which schema owns module regression.dept. Afterwards restore the baseline ORDS through the ORDS_ADMIN custom changeset.
 - **Passes when:** After lb update as the deployer, the module belongs to the project schema.
@@ -293,6 +293,7 @@ P0 bug, area `stage`.
 
 - **Versions:** Introduced: 26.3; fixed: –; tested from 26.1.2
 - **Oracle status:** not reported
+- **Sources:** [Documentation](../docs/10.1-sqlcl_project_bugs.md#31-project-stage-fails-with-changelog-is-empty)
 - **Workaround:** None found: changeStyle single, multiple or not set all fail the same way.
 - **How it is tested:** On a branch, add a column and a check constraint to EMP, `project export -o EMP`, commit. Then from that commit run `project stage` three times: with stage.change.changeStyle removed from project.config.json, set to single, and set to multiple. Each time check that stage completes and stage.changelog.xml includes emp.sql. SQLcl 26.3 writes emp.sql but leaves stage.changelog.xml empty and stops with the error. The comment reports, per setting, how many statements and changesets emp.sql has, which shows whether the setting still has any effect.
 - **Passes when:** project stage completes and stage.changelog.xml includes the EMP changeset with every changeStyle setting.
@@ -306,6 +307,7 @@ P2 bug, area `export`.
 - **apexlang mode:** Introduced: 26.2.2; fixed: –
 - **readable mode:** Introduced: –; fixed: 26.1.2
 - **Oracle status:** not reported
+- **Sources:** [Documentation](../docs/10.1-sqlcl_project_bugs.md#28-apexlang-mode-a-second-export-of-an-unchanged-application-fails)
 - **Workaround:** Commit the application folder after each export, before exporting again.
 - **How it is tested:** Export the application into an empty apex_apps folder, delete application.apx from the exported folder, then run `project export -o APEX.<app_id>` again straight away, without committing and without any change in APEX, and check application.apx is back. (Comparing the two exports is not enough: in APEXlang mode the second export writes nothing, reports "Exported 0 objects" and "APEXlang export target has tracked or untracked Git changes", and the folder simply keeps the first export.)
 - **Passes when:** The second export exports the application again: application.apx, deleted before it, is recreated.
@@ -319,6 +321,7 @@ P1 bug, area `stage`.
 - **apexlang mode:** Introduced: –; fixed: –
 - **readable mode:** Introduced: –; fixed: 26.1.2
 - **Oracle status:** not reported
+- **Sources:** [Documentation](../docs/10.1-sqlcl_project_bugs.md#27-apexlang-mode-legacy-entries-come-back-when-the-deployment-is-regenerated)
 - **Workaround:** APEXlang mode: comment out the legacy f<app_id> entries in apex.changelog.xml after every stage.
 - **How it is tested:** On a branch, in the APEX mode under test: remove src/database/<schema>/apex_apps/f<app_id>, dist/releases/apex/f<app_id> and the f<app_id> include of dist/releases/apex/apex.changelog.xml, commit; `project export -o APEX.<app_id>`, commit; `project stage`. Read the includes of apex.changelog.xml and list dist/releases/apex/f<app_id>. Readable mode (the control case): stage puts f<app_id>/f<app_id>.xml back and a regenerated f<app_id>.sql where the old one was. APEXlang mode: stage should add only <alias>/<alias>.xml, but also writes f<app_id> entries and files.
 - **Passes when:** apex.changelog.xml has exactly one include, f<app_id>/f<app_id>.xml (readable, with f<app_id>.sql regenerated) or <alias>/<alias>.xml (APEXlang, with no f<app_id> files generated).
@@ -344,7 +347,7 @@ P1 bug, area `stage`.
 
 - **readable mode:** Introduced: 26.2.2; fixed: 26.3.2; tested from 26.1.2
 - **Oracle status:** reported on the forum by other users (Oct 2026); confirmed by Oracle and fixed for the next release (thatJeffSmith-Oracle, Nov 2026)
-- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-26-3-projects-not-updating-the-apex-xml-sqlcl-checksu-8305), [Documentation](../docs/18.-APEX-26.2-and-SQLcl-26.3-Upgrade-Notes.md#21-apex-changeset-checksum-is-not-updated)
+- **Sources:** [Forum post](https://forums.oracle.com/ords/apexds/post/sqlcl-26-3-projects-not-updating-the-apex-xml-sqlcl-checksu-8305), [Documentation](../docs/10.1-sqlcl_project_bugs.md#30-project-stage-does-not-update-the-apex-sqlcl_checksum)
 - **Workaround:** Delete dist/releases/apex/f*, run `project stage`, then copy the sqlcl_snapshot hash at the end of each f<app_id>.sql into the sqlcl_checksum line of f<app_id>.xml (scripts/bash/fix-apex-checksums.sh; alias prj_apex_stage). Fixing the line without deleting the folders first makes the next stage refuse the XML as edited.
 - **How it is tested:** On an isolated branch in readable mode: delete dist/releases/apex/f<app_id> (so the 26.1 controller of the baseline does not trip test 008), export the unchanged application, commit, run `project stage`, commit; this is the deployment regenerated by the version under test. Then change the title of page APEX_TITLE_PAGE (default 6, Departments) in APEX (apex import of the baseline source with the new title), export, commit and run `project stage` again. Compare dist/releases/apex/f<app_id>/f<app_id>.sql and the `-- sqlcl_checksum` line of f<app_id>.xml with step 1. Re-import the baseline application afterwards.
 - **Passes when:** After the second stage, f<app_id>.sql has changed (otherwise ERROR) and the `-- sqlcl_checksum` value in f<app_id>.xml differs from the one after the first stage.
@@ -357,6 +360,7 @@ P0 bug, area `deploy`.
 
 - **Versions:** Introduced: –; fixed: –
 - **Oracle status:** not reported
+- **Sources:** [Documentation](../docs/10.1-sqlcl_project_bugs.md#32-a-changeset-whose-apex-import-fails-is-recorded-as-run)
 - **Workaround:** None in the deployment itself: read the deploy output for apex import errors, and check the application exists afterwards.
 - **How it is tested:** Independent of the APEX mode, the application and the workspaces. On a branch from the baseline, project stage add-custom -file-name reg_025_apex_import.sql -changelog MAIN, append `apex import -input reg_025_does_not_exist -ws <workspace>` to the custom file, commit, and deploy with dist/install.sql as the installer (cd dist, @install, cd ..). SQLcl 26.3.2 prints "Could not find file or directory with inputPath", then "Update has been successful", and DATABASECHANGELOG records the changeset as run. The database is reset before and after the test.
 - **Passes when:** The failed apex import fails the deployment: DATABASECHANGELOG has no row for the custom changeset, and a second deploy runs it again.
@@ -370,6 +374,7 @@ P0 bug, area `deploy`.
 - **apexlang mode:** Introduced: 26.2.2; fixed: –
 - **readable mode:** Introduced: –; fixed: 26.1.2
 - **Oracle status:** not reported
+- **Sources:** [Documentation](../docs/10.1-sqlcl_project_bugs.md#29-apexlang-mode-deployment-passes-no-workspace-when-the-schema-is-in-several-workspaces)
 - **Workaround:** Set apex.<key>.workspace=<workspace> in the properties file the deploy reads (dist/env/test.properties for dist/install.sql); <key> is the alias in APEXlang mode, the application id in readable mode.
 - **How it is tested:** Needs the baseline schema mapped to two or more APEX workspaces. apex.<key>.workspace is the workaround, so dist/env/test.properties must not set it (the baseline's own setup scripts use test_workspace; the test stops with ERROR if the controller's key is set). Regenerate the deployment as in 022 (remove the f<app_id> source and dist folders, project export, project stage), comment out every apex.changelog.xml include except the controller of the mode, commit. Remove the application (apex_instance_admin.remove_application) and its INSTALL row from DATABASECHANGELOG, so the target has never had it, then deploy with dist/install.sql as the installer. Black box: judge only by apex_applications. Readable: the application comes back in its workspace. APEXlang: <alias>.xml passes no workspace, the import stops with "Multiple workspaces available" and the application is missing. The workaround check sets apex.<key>.workspace, removes the application again and deploys again. The database is reset before and after the test.
 - **Passes when:** After the deploy, the application exists in the workspace it was exported from.
