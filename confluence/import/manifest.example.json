@@ -1,0 +1,15 @@
+{
+  "root_parent_id": "<id of the existing page the new tree goes under>",
+  "roots": { "docs": "C:/path/to/repo/docs" },
+  "github_roots": [ { "path": "C:/path/to/repo", "url": "https://github.com/<owner>/<repo>/blob/main" } ],
+  "external_titles": [ "Title of an existing page you link to but do not manage" ],
+  "pages": [
+    { "key": "landing", "title": "Documentation Home", "parent": null, "kind": "section", "children": true,
+      "body_md": "Intro text.\n\n- Start here: [[Installation]]" },
+    { "key": "01", "title": "Installation", "parent": "landing", "kind": "page", "source": "{docs}/01.-Installation.md" },
+    { "key": "legacy", "title": "Old Guide", "parent": "landing", "kind": "page", "source": "{docs}/old.md",
+      "banner": "Legacy: kept for reference." },
+    { "key": "post", "title": "Blog Post", "parent": "landing", "kind": "blog", "source": "{blog}/2026-01-01-post.md",
+      "blog_url": "https://example.com/blog/2026/01/01/post/", "excerpt_paragraphs": 2 }
+  ]
+}

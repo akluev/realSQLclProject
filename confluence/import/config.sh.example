@@ -1,0 +1,6 @@
+# Copy to config.sh (git-ignored) and fill in. Never commit config.sh.
+# API token: https://id.atlassian.com/manage-profile/security/api-tokens
+export CONFLUENCE_URL="https://<your-domain>.atlassian.net/wiki"
+export CONFLUENCE_EMAIL="<your-atlassian-email>"
+export CONFLUENCE_API_TOKEN="<your-api-token>"
+export CONFLUENCE_SPACE_KEY="<space-key>"

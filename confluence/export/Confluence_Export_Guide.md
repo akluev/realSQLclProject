@@ -80,7 +80,7 @@ sudo apt install pandoc
 The repository includes a script:
 
 ```
-export_page.sh
+export_conf_page.sh
 ```
 
 The script performs the following actions:
@@ -113,13 +113,13 @@ and can be ignored via `.gitignore`.
 Export a Confluence page using its numeric page ID:
 
 ```bash
-./export_page.sh 2561867784
+./export_conf_page.sh <PAGE_ID>
 ```
 
 You can find the page ID directly in the page URL:
 
 ```
-https://<domain>.atlassian.net/wiki/spaces/.../pages/2561867784/Page+Title
+https://<domain>.atlassian.net/wiki/spaces/.../pages/<PAGE_ID>/Page+Title
 ```
 
 After running the script, your directory structure will look like:

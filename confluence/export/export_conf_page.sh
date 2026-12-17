@@ -7,8 +7,8 @@ trap 'c=$?; [ $c -ne 0 ] && echo "FAILED with code $c"' EXIT
 # Resolve the directory where this script is located
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Move to repo root (script is inside repo_root/confluence/)
-repo_root="$(cd "${script_dir}/.." && pwd)"
+# Move to repo root (script is inside repo_root/confluence/export/)
+repo_root="$(cd "${script_dir}/../.." && pwd)"
 cd "$repo_root"
 
 if [ ! -d "${repo_root}/docs" ]; then

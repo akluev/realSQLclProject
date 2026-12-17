@@ -13,3 +13,13 @@ tmp/
 # Regression testing: local config and raw logs
 regression/config.sh
 regression/results/*/*/logs/
+confluence/import/config.sh
+
+# Confluence import: client-specific manifest, state and rendered output
+confluence/import/manifest.json
+confluence/import/state.json
+confluence/import/build/
+
+# Confluence import: local client notes and Python cache
+confluence/import/*.local.md
+__pycache__/
