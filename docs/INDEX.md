@@ -19,3 +19,4 @@
 
 - [VM 1. Configure APEX and ORDS on Secondary PDB](vm/01.-Configure-APEX-and-ORDS-on-Secondary-PDB.md)
 - [VM 2. Upgrade ORDS and APEX Images on a VM](vm/02.-Upgrade-ORDS-and-APEX-Images-on-VM.md)
+- [VM 3. Apply an APEX 26.2.x Patch Set on a VM](vm/03.-Apply-APEX-26.2-Patch-Set-on-VM.md)
